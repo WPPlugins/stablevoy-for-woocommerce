@@ -1,20 +1,24 @@
-=== Stablevoy for WooCommerce ===
+=== Stablevoy: USDT and USDC Crypto Payments for WooCommerce ===
 Contributors: stablevoy
-Tags: crypto, usdc, usdt, stablecoin, payments
+Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Accept USDC and USDT on Base, Arbitrum, Optimism, Avalanche, Polygon and BNB Chain, and USDT on Tron, paid straight to your own wallet.
+Accept USDT (TRC20 on Tron, with no fee) and USDC crypto payments in WooCommerce, paid straight to your own wallet. Non-custodial.
 
 == Description ==
 
+Stablevoy is a non-custodial crypto payment gateway for WooCommerce for the two biggest stablecoins, USDT (Tether) and USDC. Customers pay a dollar amount on chain, and the money goes straight to your own wallet. USDC and USDT are accepted on Base, Arbitrum, Optimism, Avalanche, Polygon and BNB Chain, and USDT on Tron.
+
 Each order gets its own deposit address, backed by an immutable contract that can only forward funds to your payout wallet (minus a fixed fee). Stablevoy never holds your money.
 
-On Tron there is no contract at all: the customer pays your own wallet directly, an exact amount identifies the order, and Stablevoy takes no fee. A payment that arrives with another amount, for example from an exchange that took its withdrawal fee out of it, is listed in your Stablevoy dashboard for you to match to the order.
+On Tron (USDT TRC20, also written TRC-20) there is no contract at all: the customer pays your own wallet directly, an exact amount identifies the order, and Stablevoy takes no fee. A payment that arrives with another amount, for example from an exchange that took its withdrawal fee out of it, is listed in your Stablevoy dashboard for you to match to the order.
+
+On the payment page the customer can pay on Tron with TronLink in the browser or from a mobile wallet that supports Tron, such as Trust Wallet, over WalletConnect: the page prepares the transfer of the exact amount and the customer confirms it in the wallet.
 
 = External service =
 
@@ -35,8 +39,12 @@ This plugin connects to the Stablevoy API (the URL you configure, for example ht
 
 == Changelog ==
 
+= 1.3.1 =
+* Clearer plugin name, tags and description in the plugin directory. No change in how the plugin works.
+
 = 1.3.0 =
 * USDT on Tron: the customer pays your own wallet directly, with no fee from Stablevoy. The order note says so.
+* On Tron the customer can pay with TronLink or from a mobile wallet such as Trust Wallet over WalletConnect.
 
 = 1.2.1 =
 * Taking over a stale webhook lock is now atomic, so two deliveries can no longer both process the same order.
