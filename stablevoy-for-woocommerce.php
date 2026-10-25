@@ -3,7 +3,7 @@
  * Plugin Name:       Stablevoy for WooCommerce
  * Plugin URI:        https://stablevoy.com
  * Description:       Accept USDC and USDT straight to your own wallet. Non-custodial: funds can only reach your payout address.
- * Version:           1.2.1
+ * Version:           1.3.0
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Requires Plugins:  woocommerce

@@ -67,7 +67,9 @@ final class OrderPaymentService
         switch ($event->type) {
             case 'invoice.paid':
                 if (!$order->isPaid()) {
-                    $order->markPaid($invoice, __('Stablevoy: payment confirmed on-chain.', 'stablevoy-for-woocommerce'));
+                    $order->markPaid($invoice, $event->paidOnTron()
+                        ? __('Stablevoy: paid on Tron directly to your wallet.', 'stablevoy-for-woocommerce')
+                        : __('Stablevoy: payment confirmed on-chain.', 'stablevoy-for-woocommerce'));
                 }
                 return;
             case 'invoice.overpaid':

@@ -14,7 +14,20 @@ final class WebhookEvent
         public readonly ?string $externalReference,
         public readonly ?int $amountUsdCents,
         public readonly ?string $holdReason,
+        /** @var list<string> Network keys of the payments the invoice has received so far. */
+        public readonly array $paymentNetworks = [],
     ) {
+    }
+
+    /** Tron payments go straight to the merchant's wallet (no deposit contract, no sweep), which the order note says. */
+    public function paidOnTron(): bool
+    {
+        foreach ($this->paymentNetworks as $network) {
+            if (str_starts_with($network, 'tron')) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static function fromJson(string $rawBody): ?self
@@ -32,6 +45,22 @@ final class WebhookEvent
             is_string($invoice['externalReference'] ?? null) ? $invoice['externalReference'] : null,
             is_int($invoice['amountUsdCents'] ?? null) ? $invoice['amountUsdCents'] : null,
             is_string($invoice['holdReason'] ?? null) ? $invoice['holdReason'] : null,
+            self::networksOf($invoice['payments'] ?? null),
         );
+    }
+
+    /** @return list<string> */
+    private static function networksOf(mixed $payments): array
+    {
+        if (!is_array($payments)) {
+            return [];
+        }
+        $networks = [];
+        foreach ($payments as $payment) {
+            if (is_array($payment) && is_string($payment['network'] ?? null)) {
+                $networks[] = $payment['network'];
+            }
+        }
+        return $networks;
     }
 }
