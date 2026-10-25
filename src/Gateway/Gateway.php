@@ -1,0 +1,191 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Stablevoy\WooCommerce\Gateway;
+
+use Stablevoy\WooCommerce\Api\ApiException;
+use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
+use Stablevoy\WooCommerce\Api\StoreLimits;
+use Stablevoy\WooCommerce\Connection\ConnectionAjax;
+use Stablevoy\WooCommerce\Connection\ConnectionCheck;
+use Stablevoy\WooCommerce\Connection\SettingsScreen;
+use Stablevoy\WooCommerce\Guard\CurrencyGuard;
+use Stablevoy\WooCommerce\Guard\MoneyConverter;
+use Stablevoy\WooCommerce\Order\OrderRepository;
+use WC_Payment_Gateway;
+
+/**
+ * WooCommerce gateway, registered as a ready instance so every collaborator comes through the constructor.
+ * Misconfiguration hides the gateway at checkout and shows an admin notice (Plugin::configurationNotice).
+ */
+final class Gateway extends WC_Payment_Gateway
+{
+    public const ID = 'stablevoy';
+    public const LIMITS_TRANSIENT = 'stablevoy_limits';
+    /** Set for a minute after a failed limits lookup, so an unreachable API does not slow every checkout page. */
+    public const LIMITS_FAILED_TRANSIENT = 'stablevoy_limits_failed';
+    private const SECRET_FIELDS = ['api_key', 'webhook_secret'];
+
+    /**
+     * @param StablevoyClientFactory $invoiceClients for invoice creation (generous timeout)
+     * @param StablevoyClientFactory $checkoutClients for the limits lookup while a checkout page renders (short timeout)
+     */
+    public function __construct(
+        private readonly StablevoyClientFactory $invoiceClients,
+        private readonly StablevoyClientFactory $checkoutClients,
+        private readonly OrderRepository $orders,
+        private readonly CurrencyGuard $currency,
+        private readonly MoneyConverter $money,
+        private readonly ConnectionCheck $connection,
+        private readonly SettingsScreen $screen,
+    ) {
+        $this->id = self::ID;
+        $this->method_title = __('Stablevoy (USDC / USDT)', 'stablevoy-for-woocommerce');
+        $this->method_description = __('Non-custodial stablecoin payments straight to your own wallet.', 'stablevoy-for-woocommerce');
+        $this->has_fields = false;
+        $this->supports = ['products'];
+        $this->init_form_fields();
+        $this->init_settings();
+        $this->title = (string) $this->get_option('title');
+        $this->description = (string) $this->get_option('description');
+        add_action('woocommerce_update_options_payment_gateways_' . $this->id, [$this, 'process_admin_options']);
+        add_action('woocommerce_update_options_payment_gateways_' . $this->id, static function (): void {
+            delete_transient(self::LIMITS_TRANSIENT);
+            delete_transient(self::LIMITS_FAILED_TRANSIENT);
+        });
+    }
+
+    public function init_form_fields(): void
+    {
+        $this->form_fields = [
+            'enabled' => ['title' => __('Enable', 'stablevoy-for-woocommerce'), 'type' => 'checkbox', 'label' => __('Accept stablecoin payments', 'stablevoy-for-woocommerce'), 'default' => 'no'],
+            'title' => ['title' => __('Title', 'stablevoy-for-woocommerce'), 'type' => 'text', 'default' => __('Pay with USDC or USDT', 'stablevoy-for-woocommerce')],
+            'description' => ['title' => __('Description', 'stablevoy-for-woocommerce'), 'type' => 'textarea', 'default' => __('Pay with stablecoins on Base, Arbitrum, Optimism, Avalanche, Polygon or BNB Chain.', 'stablevoy-for-woocommerce')],
+            'api_base_url' => ['title' => __('API URL', 'stablevoy-for-woocommerce'), 'type' => 'text', 'description' => __('Copy it from the Connect WooCommerce tab of your store in the Stablevoy dashboard, for example https://api.stablevoy.com', 'stablevoy-for-woocommerce'), 'default' => ''],
+            'api_key' => ['title' => __('API key', 'stablevoy-for-woocommerce'), 'type' => 'password', 'description' => __('Created in the same tab and shown once. Starts with sk_live_ (or sk_test_ on testnets).', 'stablevoy-for-woocommerce'), 'default' => ''],
+            'webhook_secret' => ['title' => __('Webhook signing secret', 'stablevoy-for-woocommerce'), 'type' => 'password', 'description' => __('Shown once when the webhook URL is set in the dashboard; a new one can be made there. Starts with whsec_.', 'stablevoy-for-woocommerce'), 'default' => ''],
+        ];
+    }
+
+    /**
+     * Secret fields render empty: the saved value is never printed into the page. The placeholder says that one is
+     * saved and shows its last four characters, so the merchant can tell which key it is.
+     *
+     * @param array<string, mixed> $data
+     */
+    public function generate_password_html($key, $data): string
+    {
+        $data = wp_parse_args($data, ['title' => '', 'description' => '', 'desc_tip' => false]);
+        $field = $this->get_field_key($key);
+        $saved = (string) $this->get_option($key);
+        $placeholder = $saved === ''
+            ? ''
+            /* translators: %s: last four characters of the saved key or secret */
+            : sprintf(__('Saved, ends with ...%s. Leave empty to keep it.', 'stablevoy-for-woocommerce'), substr($saved, -4));
+        $title = (string) ($data['title'] ?? '');
+        return '<tr valign="top"><th scope="row" class="titledesc"><label for="' . esc_attr($field) . '">' . esc_html($title) . '</label></th>'
+            . '<td class="forminp"><fieldset><legend class="screen-reader-text"><span>' . esc_html($title) . '</span></legend>'
+            . '<input class="input-text regular-input" type="password" name="' . esc_attr($field) . '" id="' . esc_attr($field) . '" value="" placeholder="' . esc_attr($placeholder) . '" autocomplete="new-password" /> '
+            . $this->get_description_html($data)
+            . '</fieldset></td></tr>';
+    }
+
+    /** An empty secret field keeps the saved value; anything typed replaces it. */
+    public function validate_password_field($key, $value): string
+    {
+        $typed = trim((string) $value);
+        return $typed === '' && in_array($key, self::SECRET_FIELDS, true) ? (string) $this->get_option($key) : $typed;
+    }
+
+    /** Help, the webhook address and the status above the fields; the fields themselves come from WooCommerce. */
+    public function admin_options(): void
+    {
+        echo wp_kses(
+            $this->screen->render(
+                rest_url('stablevoy/v1/webhook'),
+                $this->connection->local($this->settings(), get_woocommerce_currency()),
+                wp_create_nonce(ConnectionAjax::ACTION),
+            ),
+            SettingsScreen::ALLOWED_HTML,
+        );
+        parent::admin_options();
+    }
+
+    public function settings(): GatewaySettings
+    {
+        return new GatewaySettings(
+            trim((string) $this->get_option('api_base_url')),
+            trim((string) $this->get_option('api_key')),
+            trim((string) $this->get_option('webhook_secret')),
+        );
+    }
+
+    public function is_available(): bool
+    {
+        if (!parent::is_available() || $this->settings()->missing() !== [] || !$this->currency->allows(get_woocommerce_currency())) {
+            return false;
+        }
+        $total = WC()->cart?->get_total('edit');
+        if ($total === null) {
+            return true;
+        }
+        $limits = $this->limits();
+        return $limits !== null && $limits->allows($this->money->toCents((string) $total));
+    }
+
+    /** @return array{result: string, redirect?: string} */
+    public function process_payment($order_id): array
+    {
+        $order = $this->orders->find((int) $order_id);
+        $wcOrder = wc_get_order($order_id);
+        if ($order === null || $wcOrder === false) {
+            wc_add_notice(__('Order not found.', 'stablevoy-for-woocommerce'), 'error');
+            return ['result' => 'failure'];
+        }
+        try {
+            $invoice = $this->invoiceClients->create($this->settings())->createInvoice(
+                $order->totalUsdCents(),
+                (string) $order->id(),
+                // The attempt number changes when an invoice expired unpaid, so paying again gets a fresh invoice.
+                'wc-' . $order->id() . '-' . $order->totalUsdCents() . '-' . $order->invoiceAttempt(),
+                $this->get_return_url($wcOrder),
+            );
+        } catch (ApiException $e) {
+            // The buyer gets no internals of the shop's setup; the merchant finds them in the order notes.
+            wc_add_notice(__('This payment method is not available right now. Please choose another one or try again later.', 'stablevoy-for-woocommerce'), 'error');
+            /* translators: 1: error code from the Stablevoy API, 2: error message from the Stablevoy API */
+            $order->addNote(sprintf(__('Stablevoy: invoice creation failed (%1$s): %2$s', 'stablevoy-for-woocommerce'), $e->problemCode, $e->getMessage()));
+            return ['result' => 'failure'];
+        }
+        $order->setInvoiceId($invoice->id);
+        /* translators: %s: Stablevoy invoice id */
+        $order->setStatus('pending', sprintf(__('Stablevoy: waiting for the customer to pay invoice %s', 'stablevoy-for-woocommerce'), $invoice->id));
+        return ['result' => 'success', 'redirect' => $invoice->checkoutUrl];
+    }
+
+    /** True for a minute after the API could not be reached for the limits (shown in the admin notice). */
+    public function limitsUnavailable(): bool
+    {
+        return get_transient(self::LIMITS_FAILED_TRANSIENT) !== false;
+    }
+
+    private function limits(): ?StoreLimits
+    {
+        $cached = get_transient(self::LIMITS_TRANSIENT);
+        if ($cached instanceof StoreLimits) {
+            return $cached;
+        }
+        if ($this->limitsUnavailable()) {
+            return null;
+        }
+        try {
+            $limits = $this->checkoutClients->create($this->settings())->limits();
+        } catch (ApiException) {
+            set_transient(self::LIMITS_FAILED_TRANSIENT, '1', MINUTE_IN_SECONDS);
+            return null;
+        }
+        set_transient(self::LIMITS_TRANSIENT, $limits, 10 * MINUTE_IN_SECONDS);
+        return $limits;
+    }
+}

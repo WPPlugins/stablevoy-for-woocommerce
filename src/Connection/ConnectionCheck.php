@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Stablevoy\WooCommerce\Connection;
+
+use Stablevoy\WooCommerce\Api\ApiException;
+use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
+use Stablevoy\WooCommerce\Gateway\GatewaySettings;
+use Stablevoy\WooCommerce\Guard\CurrencyGuard;
+
+/**
+ * What the settings screen shows: local checks that need no network (fields, currency) and, on request, a live
+ * check against the API with the saved key (store, webhook URL, invoice range). Every failing line says what to do.
+ */
+final class ConnectionCheck
+{
+    public function __construct(
+        private readonly StablevoyClientFactory $clients,
+        private readonly CurrencyGuard $currency,
+    ) {
+    }
+
+    /** @return list<CheckLine> */
+    public function local(GatewaySettings $settings, string $storeCurrency): array
+    {
+        $missing = $settings->missing();
+        $currencyOk = $this->currency->allows($storeCurrency);
+        return [
+            new CheckLine(
+                __('Settings filled in', 'stablevoy-for-woocommerce'),
+                $missing === [],
+                $missing === []
+                    ? __('API URL, API key and webhook secret are set.', 'stablevoy-for-woocommerce')
+                    /* translators: %s: comma-separated list of missing settings */
+                    : sprintf(__('Missing or invalid: %s. Copy them from the Connect WooCommerce tab of your store in the Stablevoy dashboard.', 'stablevoy-for-woocommerce'), implode(', ', $missing)),
+            ),
+            new CheckLine(
+                __('Store currency', 'stablevoy-for-woocommerce'),
+                $currencyOk,
+                $currencyOk
+                    ? __('USD.', 'stablevoy-for-woocommerce')
+                    /* translators: %s: the store's currency code, for example EUR */
+                    : sprintf(__('Your store is priced in %s. Stablevoy invoices are in USD, so the payment method is hidden until the store currency is USD.', 'stablevoy-for-woocommerce'), $storeCurrency),
+            ),
+        ];
+    }
+
+    /** @return list<CheckLine> */
+    public function live(GatewaySettings $settings, string $expectedWebhookUrl): array
+    {
+        $connection = __('Connection', 'stablevoy-for-woocommerce');
+        if ($settings->missing() !== []) {
+            return [new CheckLine($connection, false, __('Fill in and save the settings first, then test again.', 'stablevoy-for-woocommerce'))];
+        }
+        $client = $this->clients->create($settings);
+        try {
+            $store = $client->store();
+            $limits = $client->limits();
+        } catch (ApiException $e) {
+            return [new CheckLine($connection, false, $this->explain($e, $settings))];
+        }
+        $webhookOk = $store->webhookUrl !== null && rtrim($store->webhookUrl, '/') === rtrim($expectedWebhookUrl, '/');
+        $connected = $store->status === 'active'
+            /* translators: %s: store name in Stablevoy */
+            ? sprintf(__('Connected to the store "%s".', 'stablevoy-for-woocommerce'), $store->name)
+            /* translators: %s: store name in Stablevoy */
+            : sprintf(__('Connected to the store "%s" (the store is disabled in Stablevoy, so no invoices can be created).', 'stablevoy-for-woocommerce'), $store->name);
+        if ($webhookOk) {
+            $webhook = __('Stablevoy sends payment events to this shop.', 'stablevoy-for-woocommerce');
+        } elseif ($store->webhookUrl === null) {
+            /* translators: %s: this shop's webhook URL */
+            $webhook = sprintf(__('No webhook URL is set in Stablevoy. Set it to %s in the dashboard.', 'stablevoy-for-woocommerce'), $expectedWebhookUrl);
+        } else {
+            /* translators: 1: webhook URL set in Stablevoy, 2: this shop's webhook URL */
+            $webhook = sprintf(__('Stablevoy sends events to %1$s. Set it to %2$s in the dashboard.', 'stablevoy-for-woocommerce'), $store->webhookUrl, $expectedWebhookUrl);
+        }
+        return [
+            new CheckLine($connection, true, $connected),
+            new CheckLine(__('Webhook URL', 'stablevoy-for-woocommerce'), $webhookOk, $webhook),
+            new CheckLine(
+                __('Invoice range', 'stablevoy-for-woocommerce'),
+                true,
+                sprintf(
+                    /* translators: 1: smallest order total in USD, 2: largest order total in USD, 3: comma-separated network names */
+                    __('Orders from %1$s to %2$s USD can be paid. Networks: %3$s.', 'stablevoy-for-woocommerce'),
+                    number_format($limits->minUsdCents / 100, 2),
+                    number_format($limits->maxUsdCents / 100, 2),
+                    $store->enabledNetworks === [] ? __('none', 'stablevoy-for-woocommerce') : implode(', ', $store->enabledNetworks),
+                ),
+            ),
+        ];
+    }
+
+    private function explain(ApiException $e, GatewaySettings $settings): string
+    {
+        if ($e->status === 401) {
+            $kind = str_starts_with($settings->apiKey, 'sk_test_') ? __('a testnet key (sk_test_)', 'stablevoy-for-woocommerce') : __('a live key (sk_live_)', 'stablevoy-for-woocommerce');
+            /* translators: 1: error message from the API, 2: which kind of key is saved */
+            return sprintf(__('The API rejected the key (%1$s). It is %2$s: make sure it comes from the same Stablevoy as the API URL and has not been revoked.', 'stablevoy-for-woocommerce'), $e->getMessage(), $kind);
+        }
+        if ($e->problemCode === 'network_error') {
+            /* translators: 1: configured API URL, 2: the network error */
+            return sprintf(__('Could not reach the API at %1$s: %2$s', 'stablevoy-for-woocommerce'), $settings->apiBaseUrl, $e->getMessage());
+        }
+        /* translators: 1: HTTP status, 2: error code, 3: error message */
+        return sprintf(__('The API answered %1$d (%2$s): %3$s', 'stablevoy-for-woocommerce'), $e->status, $e->problemCode, $e->getMessage());
+    }
+}

@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Stablevoy\WooCommerce;
+
+use Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry;
+use Automattic\WooCommerce\Utilities\FeaturesUtil;
+use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
+use Stablevoy\WooCommerce\Api\WpHttpTransport;
+use Stablevoy\WooCommerce\Connection\ConnectionAjax;
+use Stablevoy\WooCommerce\Connection\ConnectionCheck;
+use Stablevoy\WooCommerce\Connection\SettingsScreen;
+use Stablevoy\WooCommerce\Gateway\BlocksPaymentMethod;
+use Stablevoy\WooCommerce\Gateway\Gateway;
+use Stablevoy\WooCommerce\Guard\CurrencyGuard;
+use Stablevoy\WooCommerce\Guard\MoneyConverter;
+use Stablevoy\WooCommerce\Order\OrderPaymentService;
+use Stablevoy\WooCommerce\Order\WcOrderRepository;
+use Stablevoy\WooCommerce\Order\WpOptionOrderLock;
+use Stablevoy\WooCommerce\Webhook\SignatureVerifier;
+use Stablevoy\WooCommerce\Webhook\WebhookController;
+
+/** Composition root: the only place that constructs the plugin's objects, and hook registration. */
+final class Plugin
+{
+    private const WEBHOOK_TOLERANCE_SECONDS = 300;
+    private const HTTP_TIMEOUT_SECONDS = 15;
+    /** The limits lookup runs while a checkout page renders; it must not hold the page up for long. */
+    private const CHECKOUT_HTTP_TIMEOUT_SECONDS = 5;
+    private const ORDER_LOCK_SECONDS = 60;
+    private const PLUGINS_SCREEN = 'plugins';
+    private const WOOCOMMERCE_SETTINGS_SCREEN = 'woocommerce_page_wc-settings';
+
+    private ?Gateway $gateway = null;
+    private ?StablevoyClientFactory $clients = null;
+    private ?StablevoyClientFactory $checkoutClients = null;
+
+    public function __construct(
+        private readonly string $pluginFile,
+        private readonly CurrencyGuard $currency,
+        private readonly MoneyConverter $money,
+    ) {
+    }
+
+    public function boot(): void
+    {
+        add_action('before_woocommerce_init', function (): void {
+            if (class_exists(FeaturesUtil::class)) {
+                FeaturesUtil::declare_compatibility('custom_order_tables', $this->pluginFile, true);
+                FeaturesUtil::declare_compatibility('cart_checkout_blocks', $this->pluginFile, true);
+            }
+        });
+        add_action('plugins_loaded', [$this, 'onPluginsLoaded']);
+    }
+
+    public function onPluginsLoaded(): void
+    {
+        if (!class_exists('WooCommerce')) {
+            add_action('admin_notices', function (): void {
+                if (!$this->onAdminScreen(self::PLUGINS_SCREEN)) {
+                    return;
+                }
+                echo '<div class="notice notice-error"><p>' . esc_html__('Stablevoy needs WooCommerce to be installed and active.', 'stablevoy-for-woocommerce') . '</p></div>';
+            });
+            return;
+        }
+        add_filter('woocommerce_payment_gateways', fn (array $gateways): array => [...$gateways, $this->gateway()]);
+        add_action('woocommerce_blocks_payment_method_type_registration', function (PaymentMethodRegistry $registry): void {
+            $registry->register(new BlocksPaymentMethod($this->pluginFile));
+        });
+        add_action('rest_api_init', function (): void {
+            $this->webhookController()->register();
+        });
+        add_action('admin_notices', [$this, 'configurationNotice']);
+        add_action('admin_enqueue_scripts', [$this, 'adminAssets']);
+        (new ConnectionAjax($this->connectionCheck(), fn () => $this->gateway()->settings()))->register();
+    }
+
+    /** A misconfigured gateway is hidden at checkout, so the admin must see why (no silent failure). */
+    public function configurationNotice(): void
+    {
+        if (!$this->onAdminScreen(self::PLUGINS_SCREEN, self::WOOCOMMERCE_SETTINGS_SCREEN)) {
+            return;
+        }
+        $problems = $this->gateway()->settings()->missing();
+        if (!$this->currency->allows(get_woocommerce_currency())) {
+            /* translators: %s: the store's currency code, for example EUR */
+            $problems[] = sprintf(__('store currency must be USD (currently %s)', 'stablevoy-for-woocommerce'), get_woocommerce_currency());
+        }
+        if ($this->gateway()->limitsUnavailable()) {
+            $problems[] = __('the Stablevoy API could not be reached for the invoice limits a moment ago (checked again in a minute)', 'stablevoy-for-woocommerce');
+        }
+        if ($this->gateway()->enabled !== 'yes' || $problems === []) {
+            return;
+        }
+        /* translators: %s: semicolon-separated list of problems */
+        echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Stablevoy is enabled but not offered at checkout: %s.', 'stablevoy-for-woocommerce'), implode('; ', $problems))) . '</p></div>';
+    }
+
+    /** Notices stay on the screens where the admin deals with the plugin, never on every admin page. */
+    private function onAdminScreen(string ...$screenIds): bool
+    {
+        $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+        return $screen !== null && in_array($screen->id, $screenIds, true);
+    }
+
+    private function gateway(): Gateway
+    {
+        return $this->gateway ??= new Gateway(
+            $this->clients(),
+            $this->checkoutClients ??= new StablevoyClientFactory(new WpHttpTransport(self::CHECKOUT_HTTP_TIMEOUT_SECONDS)),
+            new WcOrderRepository($this->money),
+            $this->currency,
+            $this->money,
+            $this->connectionCheck(),
+            new SettingsScreen(),
+        );
+    }
+
+    private function clients(): StablevoyClientFactory
+    {
+        return $this->clients ??= new StablevoyClientFactory(new WpHttpTransport(self::HTTP_TIMEOUT_SECONDS));
+    }
+
+    private function connectionCheck(): ConnectionCheck
+    {
+        return new ConnectionCheck($this->clients(), $this->currency);
+    }
+
+    /** The settings screen's copy and test buttons, loaded only on the Stablevoy section of WooCommerce settings. */
+    public function adminAssets(string $hook): void
+    {
+        $section = isset($_GET['section']) ? sanitize_key(wp_unslash($_GET['section'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen check, nothing is changed
+        if ($hook !== 'woocommerce_page_wc-settings' || $section !== Gateway::ID) {
+            return;
+        }
+        $version = (string) (get_file_data($this->pluginFile, ['Version' => 'Version'])['Version'] ?? '');
+        wp_enqueue_script('stablevoy-admin', plugins_url('assets/admin.js', $this->pluginFile), [], $version, true);
+        wp_enqueue_style('stablevoy-admin', plugins_url('assets/admin.css', $this->pluginFile), [], $version);
+    }
+
+    private function webhookController(): WebhookController
+    {
+        return new WebhookController(
+            new SignatureVerifier($this->gateway()->settings()->webhookSecret, self::WEBHOOK_TOLERANCE_SECONDS),
+            new OrderPaymentService(new WcOrderRepository($this->money), new WpOptionOrderLock(self::ORDER_LOCK_SECONDS)),
+        );
+    }
+}

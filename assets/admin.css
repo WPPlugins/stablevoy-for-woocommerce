@@ -1,0 +1,7 @@
+.stablevoy-admin { max-width: 860px; margin: 16px 0 24px; }
+.stablevoy-admin-help { background: #f0f6f4; border-left: 4px solid #0f7b5f; padding: 8px 16px; margin-bottom: 16px; }
+.stablevoy-admin-help ol { margin: 8px 0 4px 20px; }
+.stablevoy-status { background: #fff; border: 1px solid #dcdcde; padding: 8px 16px 12px; }
+.stablevoy-status ul { margin: 8px 0 12px; }
+.stablevoy-status li.is-ok span { color: #0f7b5f; }
+.stablevoy-status li.is-bad span { color: #b42318; }
