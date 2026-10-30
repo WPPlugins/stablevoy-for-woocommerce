@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,10 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.4.1 =
+* The setup hints point to the new Integrations tab of the Stablevoy dashboard.
+* The connect link names the platform, so the Stablevoy dashboard can tell this shop apart from other plugins on the same site.
 
 = 1.4.0 =
 * Connect to Stablevoy in one click: sign in, choose or create a store and come back with the key and webhook secret saved and tested. No more copying values between tabs.

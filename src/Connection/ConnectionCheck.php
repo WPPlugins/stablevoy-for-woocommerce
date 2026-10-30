@@ -33,7 +33,7 @@ final class ConnectionCheck
                 $missing === []
                     ? __('API URL, API key and webhook secret are set.', 'stablevoy-for-woocommerce')
                     /* translators: %s: comma-separated list of missing settings */
-                    : sprintf(__('Missing or invalid: %s. Copy them from the Connect WooCommerce tab of your store in the Stablevoy dashboard.', 'stablevoy-for-woocommerce'), implode(', ', $missing)),
+                    : sprintf(__('Missing or invalid: %s. Copy them from the WooCommerce card on the Integrations tab of your store in the Stablevoy dashboard.', 'stablevoy-for-woocommerce'), implode(', ', $missing)),
             ),
             new CheckLine(
                 __('Store currency', 'stablevoy-for-woocommerce'),

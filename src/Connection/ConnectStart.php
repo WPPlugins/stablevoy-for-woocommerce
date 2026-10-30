@@ -31,6 +31,7 @@ final class ConnectStart
             'code_challenge' => $this->pkce->challenge($pending->codeVerifier),
             'code_challenge_method' => 'S256',
             'plugin' => $this->pluginVersion,
+            'platform' => 'woocommerce',
         ], '', '&', PHP_QUERY_RFC3986);
     }
 }

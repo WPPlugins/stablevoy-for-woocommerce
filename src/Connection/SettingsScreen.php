@@ -41,8 +41,8 @@ final class SettingsScreen
         $guide = '<a href="' . esc_url(self::GUIDE_URL) . '" target="_blank" rel="noreferrer">stablevoy.com/docs</a>';
         return '<div class="stablevoy-admin">'
             . '<div class="stablevoy-admin-help"><strong>' . esc_html__('Or connect by hand in three steps', 'stablevoy-for-woocommerce') . '</strong><ol>'
-            /* translators: 1: link to the Stablevoy dashboard, 2: name of the dashboard tab */
-            . '<li>' . sprintf(esc_html__('In the %1$s open your store, tab %2$s, and enter this shop\'s address.', 'stablevoy-for-woocommerce'), $dashboard, '<em>' . esc_html__('Connect WooCommerce', 'stablevoy-for-woocommerce') . '</em>') . '</li>'
+            /* translators: 1: link to the Stablevoy dashboard, 2: name of the dashboard tab, 3: name of the card on that tab */
+            . '<li>' . sprintf(esc_html__('In the %1$s open your store, tab %2$s, card %3$s, and enter this shop\'s address.', 'stablevoy-for-woocommerce'), $dashboard, '<em>' . esc_html__('Integrations', 'stablevoy-for-woocommerce') . '</em>', '<em>WooCommerce</em>') . '</li>'
             . '<li>' . esc_html__('Copy the API URL, the API key and the webhook signing secret from there into the fields below, tick Enable and save.', 'stablevoy-for-woocommerce') . '</li>'
             /* translators: 1: name of the Test connection button, 2: link to the setup guide */
             . '<li>' . sprintf(esc_html__('Click %1$s. Every line should turn green. Full guide: %2$s.', 'stablevoy-for-woocommerce'), '<em>' . esc_html__('Test connection', 'stablevoy-for-woocommerce') . '</em>', $guide) . '</li>'
