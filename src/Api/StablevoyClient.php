@@ -8,7 +8,7 @@ namespace Stablevoy\WooCommerce\Api;
 final class StablevoyClient
 {
     public function __construct(
-        private readonly HttpTransport $transport,
+        private readonly JsonApiCall $api,
         private readonly string $baseUrl,
         private readonly string $apiKey,
     ) {
@@ -51,6 +51,12 @@ final class StablevoyClient
         return new StoreLimits($min, min($platformMax, $storeMax));
     }
 
+    /** Gives up this key on the Stablevoy side (Disconnect); it stops working at once. */
+    public function revokeCurrentKey(): void
+    {
+        $this->call('DELETE', '/v1/store/api-keys/current', null);
+    }
+
     /**
      * @param array<string, mixed>|null $body
      * @param array<string, string> $extraHeaders
@@ -58,22 +64,6 @@ final class StablevoyClient
      */
     private function call(string $method, string $path, ?array $body, array $extraHeaders = []): array
     {
-        $headers = ['authorization' => 'Bearer ' . $this->apiKey, 'accept' => 'application/json'] + $extraHeaders;
-        if ($body !== null) {
-            $headers['content-type'] = 'application/json';
-        }
-        $response = $this->transport->request($method, rtrim($this->baseUrl, '/') . $path, $headers, $body === null ? null : (string) json_encode($body));
-        $decoded = json_decode($response->body, true);
-        $data = is_array($decoded) ? $decoded : [];
-        if ($response->status < 200 || $response->status >= 300) {
-            // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- the message is escaped where it is shown (esc_html, textContent)
-            throw new ApiException(
-                is_string($data['code'] ?? null) ? $data['code'] : 'http_error',
-                is_string($data['detail'] ?? null) ? $data['detail'] : 'HTTP ' . $response->status,
-                $response->status,
-            );
-            // phpcs:enable WordPress.Security.EscapeOutput.ExceptionNotEscaped
-        }
-        return $data;
+        return $this->api->send($method, rtrim($this->baseUrl, '/') . $path, $body, ['authorization' => 'Bearer ' . $this->apiKey] + $extraHeaders);
     }
 }

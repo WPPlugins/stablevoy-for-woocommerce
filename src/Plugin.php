@@ -6,13 +6,26 @@ namespace Stablevoy\WooCommerce;
 
 use Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry;
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
+use Stablevoy\WooCommerce\Api\JsonApiCall;
 use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
 use Stablevoy\WooCommerce\Api\WpHttpTransport;
+use Stablevoy\WooCommerce\Api\ConnectClient;
+use Stablevoy\WooCommerce\Connection\ConnectActions;
+use Stablevoy\WooCommerce\Connection\ConnectCallback;
+use Stablevoy\WooCommerce\Connection\ConnectController;
+use Stablevoy\WooCommerce\Connection\ConnectEndpoints;
+use Stablevoy\WooCommerce\Connection\ConnectNotices;
+use Stablevoy\WooCommerce\Connection\ConnectPanel;
+use Stablevoy\WooCommerce\Connection\ConnectStart;
+use Stablevoy\WooCommerce\Connection\Disconnect;
+use Stablevoy\WooCommerce\Connection\Pkce;
+use Stablevoy\WooCommerce\Connection\WpTransientConnectSessions;
 use Stablevoy\WooCommerce\Connection\ConnectionAjax;
 use Stablevoy\WooCommerce\Connection\ConnectionCheck;
 use Stablevoy\WooCommerce\Connection\SettingsScreen;
 use Stablevoy\WooCommerce\Gateway\BlocksPaymentMethod;
 use Stablevoy\WooCommerce\Gateway\Gateway;
+use Stablevoy\WooCommerce\Gateway\WcGatewayOptions;
 use Stablevoy\WooCommerce\Guard\CurrencyGuard;
 use Stablevoy\WooCommerce\Guard\MoneyConverter;
 use Stablevoy\WooCommerce\Order\OrderPaymentService;
@@ -31,10 +44,14 @@ final class Plugin
     private const ORDER_LOCK_SECONDS = 60;
     private const PLUGINS_SCREEN = 'plugins';
     private const WOOCOMMERCE_SETTINGS_SCREEN = 'woocommerce_page_wc-settings';
+    /** Production endpoints of the one-click connect; development sites override them with filters (ConnectEndpoints). */
+    private const DEFAULT_API_BASE_URL = 'https://api.stablevoy.com';
+    private const DEFAULT_CONNECT_URL = 'https://stablevoy.com/app/connect/';
 
     private ?Gateway $gateway = null;
     private ?StablevoyClientFactory $clients = null;
     private ?StablevoyClientFactory $checkoutClients = null;
+    private ?ConnectActions $connectActions = null;
 
     public function __construct(
         private readonly string $pluginFile,
@@ -75,6 +92,7 @@ final class Plugin
         add_action('admin_notices', [$this, 'configurationNotice']);
         add_action('admin_enqueue_scripts', [$this, 'adminAssets']);
         (new ConnectionAjax($this->connectionCheck(), fn () => $this->gateway()->settings()))->register();
+        $this->connectController()->register();
     }
 
     /** A misconfigured gateway is hidden at checkout, so the admin must see why (no silent failure). */
@@ -109,18 +127,20 @@ final class Plugin
     {
         return $this->gateway ??= new Gateway(
             $this->clients(),
-            $this->checkoutClients ??= new StablevoyClientFactory(new WpHttpTransport(self::CHECKOUT_HTTP_TIMEOUT_SECONDS)),
+            $this->checkoutClients ??= new StablevoyClientFactory(new JsonApiCall(new WpHttpTransport(self::CHECKOUT_HTTP_TIMEOUT_SECONDS))),
             new WcOrderRepository($this->money),
             $this->currency,
             $this->money,
             $this->connectionCheck(),
             new SettingsScreen(),
+            new ConnectPanel(),
+            $this->connectActions(),
         );
     }
 
     private function clients(): StablevoyClientFactory
     {
-        return $this->clients ??= new StablevoyClientFactory(new WpHttpTransport(self::HTTP_TIMEOUT_SECONDS));
+        return $this->clients ??= new StablevoyClientFactory(new JsonApiCall(new WpHttpTransport(self::HTTP_TIMEOUT_SECONDS)));
     }
 
     private function connectionCheck(): ConnectionCheck
@@ -135,9 +155,39 @@ final class Plugin
         if ($hook !== 'woocommerce_page_wc-settings' || $section !== Gateway::ID) {
             return;
         }
-        $version = (string) (get_file_data($this->pluginFile, ['Version' => 'Version'])['Version'] ?? '');
+        $version = $this->version();
         wp_enqueue_script('stablevoy-admin', plugins_url('assets/admin.js', $this->pluginFile), [], $version, true);
         wp_enqueue_style('stablevoy-admin', plugins_url('assets/admin.css', $this->pluginFile), [], $version);
+    }
+
+    private function connectController(): ConnectController
+    {
+        $endpoints = new ConnectEndpoints(
+            (string) apply_filters('stablevoy_api_base_url', self::DEFAULT_API_BASE_URL),
+            (string) apply_filters('stablevoy_connect_url', self::DEFAULT_CONNECT_URL),
+        );
+        $sessions = new WpTransientConnectSessions();
+        $options = new WcGatewayOptions(fn (): Gateway => $this->gateway());
+        return new ConnectController(
+            new ConnectStart($sessions, new Pkce(), $endpoints->connectPageUrl, $this->version()),
+            new ConnectCallback($sessions, new ConnectClient(new JsonApiCall(new WpHttpTransport(self::HTTP_TIMEOUT_SECONDS))), $options),
+            new Disconnect($this->clients(), $options),
+            $options,
+            new ConnectNotices(),
+            $endpoints,
+            $this->connectActions(),
+            fn () => $this->gateway()->settings(),
+        );
+    }
+
+    private function connectActions(): ConnectActions
+    {
+        return $this->connectActions ??= new ConnectActions();
+    }
+
+    private function version(): string
+    {
+        return (string) (get_file_data($this->pluginFile, ['Version' => 'Version'])['Version'] ?? '');
     }
 
     private function webhookController(): WebhookController

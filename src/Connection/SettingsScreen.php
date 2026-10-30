@@ -13,7 +13,7 @@ final class SettingsScreen
     public const DASHBOARD_URL = 'https://stablevoy.com/app/';
     public const GUIDE_URL = 'https://stablevoy.com/docs/#woocommerce';
 
-    /** Exactly the tags and attributes render() produces. */
+    /** Exactly the tags and attributes render() and ConnectPanel::render() produce. */
     public const ALLOWED_HTML = [
         'div' => ['class' => true],
         'strong' => [],
@@ -23,7 +23,7 @@ final class SettingsScreen
         'li' => ['class' => true],
         'p' => [],
         'br' => [],
-        'a' => ['href' => true, 'target' => true, 'rel' => true],
+        'a' => ['href' => true, 'target' => true, 'rel' => true, 'class' => true],
         'label' => ['for' => true],
         'input' => ['type' => true, 'id' => true, 'class' => true, 'readonly' => true, 'value' => true],
         'button' => ['type' => true, 'id' => true, 'class' => true, 'data-copy-target' => true, 'data-nonce' => true],
@@ -40,7 +40,7 @@ final class SettingsScreen
         $dashboard = '<a href="' . esc_url(self::DASHBOARD_URL) . '" target="_blank" rel="noreferrer">' . esc_html__('Stablevoy dashboard', 'stablevoy-for-woocommerce') . '</a>';
         $guide = '<a href="' . esc_url(self::GUIDE_URL) . '" target="_blank" rel="noreferrer">stablevoy.com/docs</a>';
         return '<div class="stablevoy-admin">'
-            . '<div class="stablevoy-admin-help"><strong>' . esc_html__('Connect this shop in three steps', 'stablevoy-for-woocommerce') . '</strong><ol>'
+            . '<div class="stablevoy-admin-help"><strong>' . esc_html__('Or connect by hand in three steps', 'stablevoy-for-woocommerce') . '</strong><ol>'
             /* translators: 1: link to the Stablevoy dashboard, 2: name of the dashboard tab */
             . '<li>' . sprintf(esc_html__('In the %1$s open your store, tab %2$s, and enter this shop\'s address.', 'stablevoy-for-woocommerce'), $dashboard, '<em>' . esc_html__('Connect WooCommerce', 'stablevoy-for-woocommerce') . '</em>') . '</li>'
             . '<li>' . esc_html__('Copy the API URL, the API key and the webhook signing secret from there into the fields below, tick Enable and save.', 'stablevoy-for-woocommerce') . '</li>'

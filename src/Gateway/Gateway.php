@@ -8,6 +8,8 @@ use Stablevoy\WooCommerce\Api\ApiException;
 use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
 use Stablevoy\WooCommerce\Api\StoreLimits;
 use Stablevoy\WooCommerce\Connection\ConnectionAjax;
+use Stablevoy\WooCommerce\Connection\ConnectActions;
+use Stablevoy\WooCommerce\Connection\ConnectPanel;
 use Stablevoy\WooCommerce\Connection\ConnectionCheck;
 use Stablevoy\WooCommerce\Connection\SettingsScreen;
 use Stablevoy\WooCommerce\Guard\CurrencyGuard;
@@ -39,6 +41,8 @@ final class Gateway extends WC_Payment_Gateway
         private readonly MoneyConverter $money,
         private readonly ConnectionCheck $connection,
         private readonly SettingsScreen $screen,
+        private readonly ConnectPanel $connectPanel,
+        private readonly ConnectActions $connectActions,
     ) {
         $this->id = self::ID;
         $this->method_title = __('Stablevoy (USDC / USDT)', 'stablevoy-for-woocommerce');
@@ -101,10 +105,24 @@ final class Gateway extends WC_Payment_Gateway
     /** Help, the webhook address and the status above the fields; the fields themselves come from WooCommerce. */
     public function admin_options(): void
     {
+        $settings = $this->settings();
+        $connected = $settings->missing() === [];
+        $storeName = trim((string) $this->get_option(WcGatewayOptions::STORE_OPTION));
+        echo wp_kses(
+            $this->connectPanel->render(
+                $connected,
+                $storeName === '' ? null : $storeName,
+                $connected && $this->enabled !== 'yes' && $this->currency->allows(get_woocommerce_currency()),
+                $this->connectActions->url(ConnectActions::START),
+                $this->connectActions->url(ConnectActions::DISCONNECT),
+                $this->connectActions->url(ConnectActions::ENABLE),
+            ),
+            SettingsScreen::ALLOWED_HTML,
+        );
         echo wp_kses(
             $this->screen->render(
                 rest_url('stablevoy/v1/webhook'),
-                $this->connection->local($this->settings(), get_woocommerce_currency()),
+                $this->connection->local($settings, get_woocommerce_currency()),
                 wp_create_nonce(ConnectionAjax::ACTION),
             ),
             SettingsScreen::ALLOWED_HTML,
