@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Gateway;
 
-use Stablevoy\WooCommerce\Api\ApiException;
+use StablevoyWooVendor\Stablevoy\Exception\StablevoyException;
+use StablevoyWooVendor\Stablevoy\Model\CreateInvoice;
+use Stablevoy\WooCommerce\Api\ApiFailure;
+use Stablevoy\WooCommerce\Api\CheckoutTerms;
 use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
-use Stablevoy\WooCommerce\Api\StoreLimits;
 use Stablevoy\WooCommerce\Connection\ConnectionAjax;
 use Stablevoy\WooCommerce\Connection\ConnectActions;
 use Stablevoy\WooCommerce\Connection\ConnectPanel;
@@ -31,7 +33,7 @@ final class Gateway extends WC_Payment_Gateway
 
     /**
      * @param StablevoyClientFactory $invoiceClients for invoice creation (generous timeout)
-     * @param StablevoyClientFactory $checkoutClients for the limits lookup while a checkout page renders (short timeout)
+     * @param StablevoyClientFactory $checkoutClients for the checkout terms lookup while a checkout page renders (short timeout)
      */
     public function __construct(
         private readonly StablevoyClientFactory $invoiceClients,
@@ -45,7 +47,7 @@ final class Gateway extends WC_Payment_Gateway
         private readonly ConnectActions $connectActions,
     ) {
         $this->id = self::ID;
-        $this->method_title = __('Stablevoy (USDC / USDT)', 'stablevoy-for-woocommerce');
+        $this->method_title = __('Stablevoy (USDT / USDC)', 'stablevoy-for-woocommerce');
         $this->method_description = __('Non-custodial stablecoin payments straight to your own wallet.', 'stablevoy-for-woocommerce');
         $this->has_fields = false;
         $this->supports = ['products'];
@@ -64,7 +66,7 @@ final class Gateway extends WC_Payment_Gateway
     {
         $this->form_fields = [
             'enabled' => ['title' => __('Enable', 'stablevoy-for-woocommerce'), 'type' => 'checkbox', 'label' => __('Accept stablecoin payments', 'stablevoy-for-woocommerce'), 'default' => 'no'],
-            'title' => ['title' => __('Title', 'stablevoy-for-woocommerce'), 'type' => 'text', 'default' => __('Pay with USDC or USDT', 'stablevoy-for-woocommerce')],
+            'title' => ['title' => __('Title', 'stablevoy-for-woocommerce'), 'type' => 'text', 'default' => __('Pay with USDT or USDC', 'stablevoy-for-woocommerce')],
             'description' => ['title' => __('Description', 'stablevoy-for-woocommerce'), 'type' => 'textarea', 'default' => __('Pay with stablecoins on Base, Arbitrum, Optimism, Avalanche, Polygon, BNB Chain or Tron.', 'stablevoy-for-woocommerce')],
             'api_base_url' => ['title' => __('API URL', 'stablevoy-for-woocommerce'), 'type' => 'text', 'description' => __('Copy it from the WooCommerce card on the Integrations tab of your store in the Stablevoy dashboard, for example https://api.stablevoy.com', 'stablevoy-for-woocommerce'), 'default' => ''],
             'api_key' => ['title' => __('API key', 'stablevoy-for-woocommerce'), 'type' => 'password', 'description' => __('Created in the same place and shown once. Starts with sk_live_ (or sk_test_ on testnets).', 'stablevoy-for-woocommerce'), 'default' => ''],
@@ -148,8 +150,8 @@ final class Gateway extends WC_Payment_Gateway
         if ($total === null) {
             return true;
         }
-        $limits = $this->limits();
-        return $limits !== null && $limits->allows($this->money->toCents((string) $total));
+        $terms = $this->checkoutTerms();
+        return $terms !== null && $terms->allows($this->money->toCents((string) $total));
     }
 
     /** @return array{result: string, redirect?: string} */
@@ -162,48 +164,47 @@ final class Gateway extends WC_Payment_Gateway
             return ['result' => 'failure'];
         }
         try {
-            $invoice = $this->invoiceClients->create($this->settings())->createInvoice(
-                $order->totalUsdCents(),
-                (string) $order->id(),
+            $created = $this->invoiceClients->create($this->settings())->invoices()->create(
+                new CreateInvoice($order->totalUsdCents(), (string) $order->id(), $this->get_return_url($wcOrder)),
                 // The attempt number changes when an invoice expired unpaid, so paying again gets a fresh invoice.
                 'wc-' . $order->id() . '-' . $order->totalUsdCents() . '-' . $order->invoiceAttempt(),
-                $this->get_return_url($wcOrder),
             );
-        } catch (ApiException $e) {
+        } catch (StablevoyException $e) {
             // The buyer gets no internals of the shop's setup; the merchant finds them in the order notes.
             wc_add_notice(__('This payment method is not available right now. Please choose another one or try again later.', 'stablevoy-for-woocommerce'), 'error');
             /* translators: 1: error code from the Stablevoy API, 2: error message from the Stablevoy API */
-            $order->addNote(sprintf(__('Stablevoy: invoice creation failed (%1$s): %2$s', 'stablevoy-for-woocommerce'), $e->problemCode, $e->getMessage()));
+            $order->addNote(sprintf(__('Stablevoy: invoice creation failed (%1$s): %2$s', 'stablevoy-for-woocommerce'), ApiFailure::code($e), $e->getMessage()));
             return ['result' => 'failure'];
         }
-        $order->setInvoiceId($invoice->id);
+        $order->setInvoiceId($created->invoice->id);
         /* translators: %s: Stablevoy invoice id */
-        $order->setStatus('pending', sprintf(__('Stablevoy: waiting for the customer to pay invoice %s', 'stablevoy-for-woocommerce'), $invoice->id));
-        return ['result' => 'success', 'redirect' => $invoice->checkoutUrl];
+        $order->setStatus('pending', sprintf(__('Stablevoy: waiting for the customer to pay invoice %s', 'stablevoy-for-woocommerce'), $created->invoice->id));
+        return ['result' => 'success', 'redirect' => $created->checkoutUrl];
     }
 
-    /** True for a minute after the API could not be reached for the limits (shown in the admin notice). */
+    /** True for a minute after the API could not be reached for the checkout terms (shown in the admin notice). */
     public function limitsUnavailable(): bool
     {
         return get_transient(self::LIMITS_FAILED_TRANSIENT) !== false;
     }
 
-    private function limits(): ?StoreLimits
+    /** Invoice range and payable networks, cached for ten minutes; null while the API cannot be reached. */
+    public function checkoutTerms(): ?CheckoutTerms
     {
         $cached = get_transient(self::LIMITS_TRANSIENT);
-        if ($cached instanceof StoreLimits) {
+        if ($cached instanceof CheckoutTerms) {
             return $cached;
         }
         if ($this->limitsUnavailable()) {
             return null;
         }
         try {
-            $limits = $this->checkoutClients->create($this->settings())->limits();
-        } catch (ApiException) {
+            $terms = CheckoutTerms::read($this->checkoutClients->create($this->settings()));
+        } catch (StablevoyException) {
             set_transient(self::LIMITS_FAILED_TRANSIENT, '1', MINUTE_IN_SECONDS);
             return null;
         }
-        set_transient(self::LIMITS_TRANSIENT, $limits, 10 * MINUTE_IN_SECONDS);
-        return $limits;
+        set_transient(self::LIMITS_TRANSIENT, $terms, 10 * MINUTE_IN_SECONDS);
+        return $terms;
     }
 }

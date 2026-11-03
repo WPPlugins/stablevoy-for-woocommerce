@@ -6,10 +6,14 @@ namespace Stablevoy\WooCommerce;
 
 use Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry;
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
-use Stablevoy\WooCommerce\Api\JsonApiCall;
-use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
-use Stablevoy\WooCommerce\Api\WpHttpTransport;
+use StablevoyWooVendor\Nyholm\Psr7\Factory\Psr17Factory;
+use StablevoyWooVendor\Stablevoy\Http\RetryPolicy;
+use StablevoyWooVendor\Stablevoy\Webhook\Verifier;
 use Stablevoy\WooCommerce\Api\ConnectClient;
+use Stablevoy\WooCommerce\Api\JsonApiCall;
+use Stablevoy\WooCommerce\Api\KeyRevoker;
+use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
+use Stablevoy\WooCommerce\Api\WpHttpClient;
 use Stablevoy\WooCommerce\Connection\ConnectActions;
 use Stablevoy\WooCommerce\Connection\ConnectCallback;
 use Stablevoy\WooCommerce\Connection\ConnectController;
@@ -31,7 +35,6 @@ use Stablevoy\WooCommerce\Guard\MoneyConverter;
 use Stablevoy\WooCommerce\Order\OrderPaymentService;
 use Stablevoy\WooCommerce\Order\WcOrderRepository;
 use Stablevoy\WooCommerce\Order\WpOptionOrderLock;
-use Stablevoy\WooCommerce\Webhook\SignatureVerifier;
 use Stablevoy\WooCommerce\Webhook\WebhookController;
 
 /** Composition root: the only place that constructs the plugin's objects, and hook registration. */
@@ -52,12 +55,14 @@ final class Plugin
     private ?StablevoyClientFactory $clients = null;
     private ?StablevoyClientFactory $checkoutClients = null;
     private ?ConnectActions $connectActions = null;
+    private readonly Psr17Factory $psr17;
 
     public function __construct(
         private readonly string $pluginFile,
         private readonly CurrencyGuard $currency,
         private readonly MoneyConverter $money,
     ) {
+        $this->psr17 = new Psr17Factory();
     }
 
     public function boot(): void
@@ -98,7 +103,7 @@ final class Plugin
     /** A misconfigured gateway is hidden at checkout, so the admin must see why (no silent failure). */
     public function configurationNotice(): void
     {
-        if (!$this->onAdminScreen(self::PLUGINS_SCREEN, self::WOOCOMMERCE_SETTINGS_SCREEN)) {
+        if (!$this->onAdminScreen(self::PLUGINS_SCREEN, self::WOOCOMMERCE_SETTINGS_SCREEN) || $this->gateway()->enabled !== 'yes') {
             return;
         }
         $problems = $this->gateway()->settings()->missing();
@@ -106,14 +111,22 @@ final class Plugin
             /* translators: %s: the store's currency code, for example EUR */
             $problems[] = sprintf(__('store currency must be USD (currently %s)', 'stablevoy-for-woocommerce'), get_woocommerce_currency());
         }
+        $terms = $problems === [] ? $this->gateway()->checkoutTerms() : null;
         if ($this->gateway()->limitsUnavailable()) {
             $problems[] = __('the Stablevoy API could not be reached for the invoice limits a moment ago (checked again in a minute)', 'stablevoy-for-woocommerce');
         }
-        if ($this->gateway()->enabled !== 'yes' || $problems === []) {
+        if ($terms !== null && !$terms->canAcceptPayments()) {
+            $problems[] = __('no payout address is set in the Stablevoy dashboard for any network of the store, so every invoice would be refused', 'stablevoy-for-woocommerce');
+        }
+        if ($problems !== []) {
+            /* translators: %s: semicolon-separated list of problems */
+            echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Stablevoy is enabled but not offered at checkout: %s.', 'stablevoy-for-woocommerce'), implode('; ', $problems))) . '</p></div>';
             return;
         }
-        /* translators: %s: semicolon-separated list of problems */
-        echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Stablevoy is enabled but not offered at checkout: %s.', 'stablevoy-for-woocommerce'), implode('; ', $problems))) . '</p></div>';
+        if ($terms !== null && $terms->networksWithoutPayout !== []) {
+            /* translators: %s: comma-separated network names */
+            echo '<div class="notice notice-warning"><p>' . esc_html(sprintf(__('Stablevoy: no payout address for %s, so buyers are not offered these networks. Set the address in the Stablevoy dashboard or turn the networks off for the store.', 'stablevoy-for-woocommerce'), implode(', ', $terms->networksWithoutPayout))) . '</p></div>';
+        }
     }
 
     /** Notices stay on the screens where the admin deals with the plugin, never on every admin page. */
@@ -127,7 +140,7 @@ final class Plugin
     {
         return $this->gateway ??= new Gateway(
             $this->clients(),
-            $this->checkoutClients ??= new StablevoyClientFactory(new JsonApiCall(new WpHttpTransport(self::CHECKOUT_HTTP_TIMEOUT_SECONDS))),
+            $this->checkoutClients ??= $this->clientFactory(self::CHECKOUT_HTTP_TIMEOUT_SECONDS),
             new WcOrderRepository($this->money),
             $this->currency,
             $this->money,
@@ -140,7 +153,23 @@ final class Plugin
 
     private function clients(): StablevoyClientFactory
     {
-        return $this->clients ??= new StablevoyClientFactory(new JsonApiCall(new WpHttpTransport(self::HTTP_TIMEOUT_SECONDS)));
+        return $this->clients ??= $this->clientFactory(self::HTTP_TIMEOUT_SECONDS);
+    }
+
+    /** No retries: a checkout page or a "Place order" click must not wait out back-offs; the buyer can simply try again. */
+    private function clientFactory(int $timeoutSeconds): StablevoyClientFactory
+    {
+        return new StablevoyClientFactory($this->http($timeoutSeconds), $this->psr17, $this->psr17, 'stablevoy-woocommerce/' . $this->version(), RetryPolicy::none());
+    }
+
+    private function http(int $timeoutSeconds): WpHttpClient
+    {
+        return new WpHttpClient($this->psr17, $this->psr17, $timeoutSeconds);
+    }
+
+    private function jsonApi(): JsonApiCall
+    {
+        return new JsonApiCall($this->http(self::HTTP_TIMEOUT_SECONDS), $this->psr17, $this->psr17);
     }
 
     private function connectionCheck(): ConnectionCheck
@@ -170,8 +199,8 @@ final class Plugin
         $options = new WcGatewayOptions(fn (): Gateway => $this->gateway());
         return new ConnectController(
             new ConnectStart($sessions, new Pkce(), $endpoints->connectPageUrl, $this->version()),
-            new ConnectCallback($sessions, new ConnectClient(new JsonApiCall(new WpHttpTransport(self::HTTP_TIMEOUT_SECONDS))), $options),
-            new Disconnect($this->clients(), $options),
+            new ConnectCallback($sessions, new ConnectClient($this->jsonApi()), $options),
+            new Disconnect(new KeyRevoker($this->jsonApi()), $options),
             $options,
             new ConnectNotices(),
             $endpoints,
@@ -192,8 +221,9 @@ final class Plugin
 
     private function webhookController(): WebhookController
     {
+        $secret = $this->gateway()->settings()->webhookSecret;
         return new WebhookController(
-            new SignatureVerifier($this->gateway()->settings()->webhookSecret, self::WEBHOOK_TOLERANCE_SECONDS),
+            $secret === '' ? null : new Verifier($secret, self::WEBHOOK_TOLERANCE_SECONDS),
             new OrderPaymentService(new WcOrderRepository($this->money), new WpOptionOrderLock(self::ORDER_LOCK_SECONDS)),
         );
     }

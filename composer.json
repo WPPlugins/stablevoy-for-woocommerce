@@ -1,0 +1,32 @@
+{
+  "name": "stablevoy/woocommerce",
+  "description": "Stablevoy payment gateway for WooCommerce: non-custodial USDC and USDT payments.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.1",
+    "ext-json": "*",
+    "nyholm/psr7": "^1.8",
+    "stablevoy/stablevoy-php": "^1.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "Stablevoy\\WooCommerce\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Stablevoy\\WooCommerce\\Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": false
+  },
+  "scripts": {
+    "test": "phpunit"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "12.5.42"
+  }
+}

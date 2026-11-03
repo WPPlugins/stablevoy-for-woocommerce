@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,13 +14,13 @@ Accept USDT (TRC20 on Tron, with no fee) and USDC crypto payments in WooCommerce
 
 Stablevoy is a non-custodial crypto payment gateway for WooCommerce. It lets your store accept USDT (Tether) and USDC (USD Coin), the two biggest stablecoins, so every price stays in US dollars and there is no volatility to worry about. Customers pay from their own crypto wallet, and the money goes straight to your wallet, not to an exchange or a payment processor account.
 
-Accept USDT TRC20 on Tron with no fee, USDT BEP20 and USDC on BNB Chain (BSC), and USDC and USDT on Base, Arbitrum, Optimism, Avalanche and Polygon, where network fees are cents. Customers pay with MetaMask, Trust Wallet, TronLink, Rabby or any other wallet, or by scanning a QR code from an exchange app.
+Accept USDT TRC20 on Tron with no fee, USDT BEP20 and USDC on BNB Chain (BSC), and USDT and USDC on Base, Arbitrum, Optimism, Avalanche and Polygon, where network fees are cents. Customers pay with MetaMask, Trust Wallet, TronLink, Rabby or any other wallet, or by scanning a QR code from an exchange app.
 
 = Features =
 
 * Connect in one click: sign in to Stablevoy with your wallet, choose or create a store, and come back with the API key and webhook secret saved and tested.
 * Money goes straight to your own wallet. Stablevoy never holds it.
-* USDC and USDT on Base, Arbitrum, Optimism, Avalanche, Polygon and BNB Chain, and USDT on Tron.
+* USDT and USDC on Base, Arbitrum, Optimism, Avalanche, Polygon and BNB Chain, and USDT on Tron.
 * Every order gets its own deposit address, checked in the customer's browser before payment.
 * Orders move to Processing on their own once the payment is confirmed on chain; status changes arrive as signed webhooks.
 * Underpaid, overpaid and late payments are recognised and noted on the order.
@@ -41,7 +41,7 @@ On the payment page the customer can pay on Tron with TronLink in the browser or
 
 = External service =
 
-This plugin connects to the Stablevoy API (https://api.stablevoy.com, or the URL you configure) to create an invoice for each order and to read your invoice limits. It sends the order total, the order id and the order return URL. When you click Connect to Stablevoy, your browser opens https://stablevoy.com/app/connect/ with this shop's address, settings page address and webhook address; after you confirm there, the plugin sends a one-time code back to the Stablevoy API to receive the shop's API key and webhook secret. Disconnect asks the Stablevoy API to revoke that key. Stablevoy sends signed webhooks back to your site when a payment is confirmed. Terms of service: https://stablevoy.com/terms/ Privacy policy: https://stablevoy.com/privacy/
+This plugin connects to the Stablevoy API (https://api.stablevoy.com, or the URL you configure) to create an invoice for each order and to read your invoice limits and which of the store's networks have a payout address. It sends the order total, the order id and the order return URL. When you click Connect to Stablevoy, your browser opens https://stablevoy.com/app/connect/ with this shop's address, settings page address and webhook address; after you confirm there, the plugin sends a one-time code back to the Stablevoy API to receive the shop's API key and webhook secret. Disconnect asks the Stablevoy API to revoke that key. Stablevoy sends signed webhooks back to your site when a payment is confirmed. Terms of service: https://stablevoy.com/terms/ Privacy policy: https://stablevoy.com/privacy/
 
 == Installation ==
 
@@ -55,7 +55,7 @@ Manual setup still works: in the Stablevoy dashboard create a store and an API k
 
 = How do I accept USDT and USDC payments in WooCommerce? =
 
-Install this plugin, click Connect to Stablevoy in WooCommerce, Settings, Payments, sign in with your wallet and confirm. Then turn payments on: customers see "Pay with USDC or USDT" at checkout and pay in crypto, and the order is marked paid on its own.
+Install this plugin, click Connect to Stablevoy in WooCommerce, Settings, Payments, sign in with your wallet and confirm. Then turn payments on: customers see "Pay with USDT or USDC" at checkout and pay in crypto, and the order is marked paid on its own.
 
 = Does Stablevoy ever hold my money? =
 
@@ -67,7 +67,7 @@ Your money is not stuck. Forwarding from a deposit address is permissionless: an
 
 = Which wallets can customers pay with? =
 
-Any wallet that can send USDC or USDT on the chosen network: browser extensions such as MetaMask or Rabby, mobile wallets over WalletConnect, or a plain transfer by scanning the QR code or copying the address. On Tron, TronLink or a mobile wallet such as Trust Wallet.
+Any wallet that can send USDT or USDC on the chosen network: browser extensions such as MetaMask or Rabby, mobile wallets over WalletConnect, or a plain transfer by scanning the QR code or copying the address. On Tron, TronLink or a mobile wallet such as Trust Wallet.
 
 = What if the customer sends the wrong amount? =
 
@@ -97,6 +97,11 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.5.0 =
+* The plugin checks that your Stablevoy account has a payout address for the networks of the store. Without one for any network the payment method is hidden and the admin notice says why, instead of failing when the buyer places the order. Networks without a payout address are named in a warning.
+* "Test connection" shows a Payout address line.
+* Talks to Stablevoy through the official Stablevoy PHP SDK, bundled under the plugin's own namespace so it never clashes with other plugins.
 
 = 1.4.1 =
 * The setup hints point to the new Integrations tab of the Stablevoy dashboard.

@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Webhook;
 
+use StablevoyWooVendor\Stablevoy\Exception\SignatureException;
+use StablevoyWooVendor\Stablevoy\Webhook\Verifier;
 use Stablevoy\WooCommerce\Order\OrderPaymentService;
 use WP_REST_Request;
 use WP_REST_Response;
 
-/** POST /wp-json/stablevoy/v1/webhook. Signature first, then parsing, then the order logic. */
+/** POST /wp-json/stablevoy/v1/webhook. The SDK checks the signature and reads the event, then the order logic runs. */
 final class WebhookController
 {
+    /** @param Verifier|null $verifier null while no webhook signing secret is saved: every delivery is refused */
     public function __construct(
-        private readonly SignatureVerifier $verifier,
+        private readonly ?Verifier $verifier,
         private readonly OrderPaymentService $payments,
     ) {
     }
@@ -31,14 +34,18 @@ final class WebhookController
     {
         $body = (string) $request->get_body();
         $signature = (string) $request->get_header('x_stablevoy_signature');
-        if (!$this->verifier->isValid($body, $signature, time())) {
+        if ($this->verifier === null) {
             return new WP_REST_Response(['error' => 'invalid signature'], 401);
         }
-        $event = WebhookEvent::fromJson($body);
-        if ($event === null) {
-            return new WP_REST_Response(['error' => 'malformed event'], 400);
+        try {
+            $event = $this->verifier->verify($body, $signature);
+        } catch (SignatureException $e) {
+            // A signed body the SDK cannot read as a Stablevoy event carries the parse error as its cause.
+            return $e->getPrevious() === null
+                ? new WP_REST_Response(['error' => 'invalid signature'], 401)
+                : new WP_REST_Response(['error' => 'malformed event'], 400);
         }
-        $outcome = $this->payments->handle($event);
+        $outcome = $this->payments->handle(WebhookEvent::fromSdk($event));
         return new WP_REST_Response(['result' => $outcome->message], $outcome->status);
     }
 }

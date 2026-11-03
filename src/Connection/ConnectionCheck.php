@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Connection;
 
-use Stablevoy\WooCommerce\Api\ApiException;
+use StablevoyWooVendor\Stablevoy\Exception\StablevoyException;
+use Stablevoy\WooCommerce\Api\ApiFailure;
+use Stablevoy\WooCommerce\Api\CheckoutTerms;
 use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
 use Stablevoy\WooCommerce\Gateway\GatewaySettings;
 use Stablevoy\WooCommerce\Guard\CurrencyGuard;
 
 /**
  * What the settings screen shows: local checks that need no network (fields, currency) and, on request, a live
- * check against the API with the saved key (store, webhook URL, invoice range). Every failing line says what to do.
+ * check against the API with the saved key (store, webhook URL, payout wallet, invoice range). Every failing line says
+ * what to do.
  */
 final class ConnectionCheck
 {
@@ -55,9 +58,9 @@ final class ConnectionCheck
         }
         $client = $this->clients->create($settings);
         try {
-            $store = $client->store();
-            $limits = $client->limits();
-        } catch (ApiException $e) {
+            $store = $client->stores()->current();
+            $limits = CheckoutTerms::read($client);
+        } catch (StablevoyException $e) {
             return [new CheckLine($connection, false, $this->explain($e, $settings))];
         }
         $webhookOk = $store->webhookUrl !== null && rtrim($store->webhookUrl, '/') === rtrim($expectedWebhookUrl, '/');
@@ -78,6 +81,7 @@ final class ConnectionCheck
         return [
             new CheckLine($connection, true, $connected),
             new CheckLine(__('Webhook URL', 'stablevoy-for-woocommerce'), $webhookOk, $webhook),
+            new CheckLine(__('Payout address', 'stablevoy-for-woocommerce'), $limits->canAcceptPayments(), $this->payout($limits)),
             new CheckLine(
                 __('Invoice range', 'stablevoy-for-woocommerce'),
                 true,
@@ -92,18 +96,32 @@ final class ConnectionCheck
         ];
     }
 
-    private function explain(ApiException $e, GatewaySettings $settings): string
+    private function payout(CheckoutTerms $terms): string
     {
-        if ($e->status === 401) {
+        if (!$terms->canAcceptPayments()) {
+            return __('No payout address is set in the Stablevoy dashboard for any network of the store, so every invoice is refused and the payment method is hidden. Set it on the dashboard.', 'stablevoy-for-woocommerce');
+        }
+        if ($terms->networksWithoutPayout !== []) {
+            /* translators: %s: comma-separated network names */
+            return sprintf(__('No payout address for: %s. Buyers are not offered these networks; set the address on the Stablevoy dashboard or turn them off.', 'stablevoy-for-woocommerce'), implode(', ', $terms->networksWithoutPayout));
+        }
+        return __('Every network of the store pays out to your wallet.', 'stablevoy-for-woocommerce');
+    }
+
+    private function explain(StablevoyException $e, GatewaySettings $settings): string
+    {
+        $status = ApiFailure::status($e);
+        $code = ApiFailure::code($e);
+        if ($status === 401) {
             $kind = str_starts_with($settings->apiKey, 'sk_test_') ? __('a testnet key (sk_test_)', 'stablevoy-for-woocommerce') : __('a live key (sk_live_)', 'stablevoy-for-woocommerce');
             /* translators: 1: error message from the API, 2: which kind of key is saved */
             return sprintf(__('The API rejected the key (%1$s). It is %2$s: make sure it comes from the same Stablevoy as the API URL and has not been revoked.', 'stablevoy-for-woocommerce'), $e->getMessage(), $kind);
         }
-        if ($e->problemCode === 'network_error') {
+        if ($code === 'network_error') {
             /* translators: 1: configured API URL, 2: the network error */
             return sprintf(__('Could not reach the API at %1$s: %2$s', 'stablevoy-for-woocommerce'), $settings->apiBaseUrl, $e->getMessage());
         }
         /* translators: 1: HTTP status, 2: error code, 3: error message */
-        return sprintf(__('The API answered %1$d (%2$s): %3$s', 'stablevoy-for-woocommerce'), $e->status, $e->problemCode, $e->getMessage());
+        return sprintf(__('The API answered %1$d (%2$s): %3$s', 'stablevoy-for-woocommerce'), $status, $code, $e->getMessage());
     }
 }

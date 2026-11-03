@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Stablevoy\WooCommerce\Connection;
 
 use Stablevoy\WooCommerce\Api\ApiException;
-use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
+use Stablevoy\WooCommerce\Api\KeyRevoker;
 use Stablevoy\WooCommerce\Gateway\GatewaySettings;
 
 /**
@@ -15,7 +15,7 @@ use Stablevoy\WooCommerce\Gateway\GatewaySettings;
 final class Disconnect
 {
     public function __construct(
-        private readonly StablevoyClientFactory $clients,
+        private readonly KeyRevoker $revoker,
         private readonly GatewayOptions $options,
     ) {
     }
@@ -25,7 +25,7 @@ final class Disconnect
         $revokeError = null;
         if ($settings->apiKey !== '' && $settings->apiBaseUrl !== '') {
             try {
-                $this->clients->create($settings)->revokeCurrentKey();
+                $this->revoker->revoke($settings->apiBaseUrl, $settings->apiKey);
             } catch (ApiException $e) {
                 $revokeError = $e;
             }

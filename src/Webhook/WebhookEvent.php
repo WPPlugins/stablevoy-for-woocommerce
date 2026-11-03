@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Webhook;
 
-/** The fields of a delivery the plugin acts on. Built only from a signature-verified body. */
+use StablevoyWooVendor\Stablevoy\Model\Payment;
+use StablevoyWooVendor\Stablevoy\Webhook\WebhookEvent as SdkWebhookEvent;
+
+/** The fields of a delivery the plugin acts on. Built only from an event the SDK verified (WebhookController). */
 final class WebhookEvent
 {
     public function __construct(
@@ -30,37 +33,18 @@ final class WebhookEvent
         return false;
     }
 
-    public static function fromJson(string $rawBody): ?self
+    /** The fields the plugin acts on, from an event the SDK verified and read. */
+    public static function fromSdk(SdkWebhookEvent $event): self
     {
-        $data = json_decode($rawBody, true);
-        if (!is_array($data) || !is_string($data['id'] ?? null) || !is_string($data['type'] ?? null)) {
-            return null;
-        }
-        $invoice = $data['data']['invoice'] ?? null;
-        $invoice = is_array($invoice) ? $invoice : [];
+        $invoice = $event->invoice;
         return new self(
-            $data['id'],
-            $data['type'],
-            is_string($invoice['id'] ?? null) ? $invoice['id'] : null,
-            is_string($invoice['externalReference'] ?? null) ? $invoice['externalReference'] : null,
-            is_int($invoice['amountUsdCents'] ?? null) ? $invoice['amountUsdCents'] : null,
-            is_string($invoice['holdReason'] ?? null) ? $invoice['holdReason'] : null,
-            self::networksOf($invoice['payments'] ?? null),
+            $event->id,
+            $event->type,
+            $invoice?->id,
+            $invoice?->externalReference,
+            $invoice?->amountUsdCents,
+            $invoice?->holdReason,
+            array_map(static fn (Payment $payment): string => $payment->network, $invoice->payments ?? []),
         );
-    }
-
-    /** @return list<string> */
-    private static function networksOf(mixed $payments): array
-    {
-        if (!is_array($payments)) {
-            return [];
-        }
-        $networks = [];
-        foreach ($payments as $payment) {
-            if (is_array($payment) && is_string($payment['network'] ?? null)) {
-                $networks[] = $payment['network'];
-            }
-        }
-        return $networks;
     }
 }
