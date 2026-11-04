@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,10 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.5.1 =
+* Connecting in one click and disconnecting now go through the Stablevoy PHP SDK, like every other call of the plugin.
+* Declares the WooCommerce version it is tested with (11.2), so WooCommerce no longer lists the plugin as untested.
 
 = 1.5.0 =
 * The plugin checks that your Stablevoy account has a payout address for the networks of the store. Without one for any network the payment method is hidden and the admin notice says why, instead of failing when the buyer places the order. Networks without a payout address are named in a warning.

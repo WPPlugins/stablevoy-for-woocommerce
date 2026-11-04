@@ -4,12 +4,12 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit6b33e8ba14dd5126b7e69d4ddb7c1bc2
+class ComposerStaticInit9c8522a33ffbfd244126213fee0d7621
 {
     public static $classMap = array (
-        'ComposerAutoloaderInit6b33e8ba14dd5126b7e69d4ddb7c1bc2' => __DIR__ . '/..' . '/composer/autoload_real.php',
+        'ComposerAutoloaderInit9c8522a33ffbfd244126213fee0d7621' => __DIR__ . '/..' . '/composer/autoload_real.php',
         'Composer\\Autoload\\ClassLoader' => __DIR__ . '/..' . '/composer/ClassLoader.php',
-        'Composer\\Autoload\\ComposerStaticInit6b33e8ba14dd5126b7e69d4ddb7c1bc2' => __DIR__ . '/..' . '/composer/autoload_static.php',
+        'Composer\\Autoload\\ComposerStaticInit9c8522a33ffbfd244126213fee0d7621' => __DIR__ . '/..' . '/composer/autoload_static.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => __DIR__ . '/..' . '/php-http/discovery/src/ClassDiscovery.php',
         'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => __DIR__ . '/..' . '/php-http/discovery/src/Composer/Plugin.php',
@@ -65,6 +65,7 @@ class ComposerStaticInit6b33e8ba14dd5126b7e69d4ddb7c1bc2
         'StablevoyWooVendor\\Psr\\Http\\Message\\UriInterface' => __DIR__ . '/..' . '/psr/http-message/src/UriInterface.php',
         'StablevoyWooVendor\\Stablevoy\\Client' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Client.php',
         'StablevoyWooVendor\\Stablevoy\\ClientOptions' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/ClientOptions.php',
+        'StablevoyWooVendor\\Stablevoy\\Connect\\ConnectClient' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Connect/ConnectClient.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\ApiException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/ApiException.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\AuthenticationException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/AuthenticationException.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\ConfigurationException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/ConfigurationException.php',
@@ -76,6 +77,7 @@ class ComposerStaticInit6b33e8ba14dd5126b7e69d4ddb7c1bc2
         'StablevoyWooVendor\\Stablevoy\\Exception\\TransportException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/TransportException.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\UnexpectedResponseException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/UnexpectedResponseException.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\ValidationException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/ValidationException.php',
+        'StablevoyWooVendor\\Stablevoy\\Http\\CurlHeaderLines' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/CurlHeaderLines.php',
         'StablevoyWooVendor\\Stablevoy\\Http\\CurlHttpClient' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/CurlHttpClient.php',
         'StablevoyWooVendor\\Stablevoy\\Http\\CurlNetworkException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/CurlNetworkException.php',
         'StablevoyWooVendor\\Stablevoy\\Http\\CurlRequestException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/CurlRequestException.php',
@@ -85,6 +87,8 @@ class ComposerStaticInit6b33e8ba14dd5126b7e69d4ddb7c1bc2
         'StablevoyWooVendor\\Stablevoy\\Http\\Sleeper' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/Sleeper.php',
         'StablevoyWooVendor\\Stablevoy\\Http\\SystemSleeper' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/SystemSleeper.php',
         'StablevoyWooVendor\\Stablevoy\\Http\\Transport' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/Transport.php',
+        'StablevoyWooVendor\\Stablevoy\\Http\\TransportFactory' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/TransportFactory.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\ConnectedStore' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/ConnectedStore.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\CreateInvoice' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CreateInvoice.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\CreatedInvoice' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CreatedInvoice.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\DepositAddress' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/DepositAddress.php',
@@ -107,13 +111,8 @@ class ComposerStaticInit6b33e8ba14dd5126b7e69d4ddb7c1bc2
         'StablevoyWooVendor\\Stablevoy\\Time\\SystemClock' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Time/SystemClock.php',
         'StablevoyWooVendor\\Stablevoy\\Webhook\\Verifier' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Webhook/Verifier.php',
         'StablevoyWooVendor\\Stablevoy\\Webhook\\WebhookEvent' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Webhook/WebhookEvent.php',
-        'Stablevoy\\WooCommerce\\Api\\ApiException' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/ApiException.php',
         'Stablevoy\\WooCommerce\\Api\\ApiFailure' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/ApiFailure.php',
         'Stablevoy\\WooCommerce\\Api\\CheckoutTerms' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/CheckoutTerms.php',
-        'Stablevoy\\WooCommerce\\Api\\ConnectClient' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/ConnectClient.php',
-        'Stablevoy\\WooCommerce\\Api\\ConnectedShop' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/ConnectedShop.php',
-        'Stablevoy\\WooCommerce\\Api\\JsonApiCall' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/JsonApiCall.php',
-        'Stablevoy\\WooCommerce\\Api\\KeyRevoker' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/KeyRevoker.php',
         'Stablevoy\\WooCommerce\\Api\\StablevoyClientFactory' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/StablevoyClientFactory.php',
         'Stablevoy\\WooCommerce\\Api\\WpHttpClient' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/WpHttpClient.php',
         'Stablevoy\\WooCommerce\\Api\\WpHttpException' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/WpHttpException.php',
@@ -158,7 +157,7 @@ class ComposerStaticInit6b33e8ba14dd5126b7e69d4ddb7c1bc2
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit6b33e8ba14dd5126b7e69d4ddb7c1bc2::$classMap;
+            $loader->classMap = ComposerStaticInit9c8522a33ffbfd244126213fee0d7621::$classMap;
 
         }, null, ClassLoader::class);
     }

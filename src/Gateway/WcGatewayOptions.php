@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Gateway;
 
-use Stablevoy\WooCommerce\Api\ConnectedShop;
+use StablevoyWooVendor\Stablevoy\Model\ConnectedStore;
 use Stablevoy\WooCommerce\Connection\GatewayOptions;
 
 /** The connection kept in the gateway's own WooCommerce options, the same ones the manual setup fields edit. */
@@ -18,7 +18,7 @@ final class WcGatewayOptions implements GatewayOptions
     {
     }
 
-    public function saveConnection(string $apiBaseUrl, ConnectedShop $shop): void
+    public function saveConnection(string $apiBaseUrl, ConnectedStore $shop): void
     {
         $gateway = ($this->gateway)();
         $gateway->update_option('api_base_url', $apiBaseUrl);

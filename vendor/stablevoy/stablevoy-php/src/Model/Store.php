@@ -11,7 +11,21 @@ final class Store
      * @param list<string> $networksWithoutPayout enabled networks with no payout wallet for their family (EVM or Tron) on the
      *                                            account: buyers are not offered them
      */
-    public function __construct(public readonly string $id, public readonly string $name, public readonly string $status, public readonly array $enabledNetworks, public readonly ?int $minInvoiceUsdCents, public readonly ?int $maxInvoiceUsdCents, public readonly ?string $webhookUrl, public readonly ?string $websiteUrl, public readonly ?string $defaultReturnUrl, public readonly \DateTimeImmutable $createdAt, public readonly array $networksWithoutPayout)
+    public function __construct(
+        public readonly string $id,
+        public readonly string $name,
+        public readonly string $status,
+        public readonly array $enabledNetworks,
+        public readonly ?int $minInvoiceUsdCents,
+        public readonly ?int $maxInvoiceUsdCents,
+        public readonly ?string $webhookUrl,
+        public readonly ?string $websiteUrl,
+        public readonly ?string $defaultReturnUrl,
+        public readonly \DateTimeImmutable $createdAt,
+        public readonly array $networksWithoutPayout,
+        /** The plugin connected to the store in one click (woocommerce, edd, whmcs), or null. */
+        public readonly ?string $connectedPlatform
+    )
     {
     }
     /**
@@ -24,6 +38,6 @@ final class Store
     }
     public static function fromFields(Fields $f): self
     {
-        return new self($f->string('id'), $f->string('name'), $f->string('status'), $f->strings('enabledNetworks'), $f->nullableInt('minInvoiceUsdCents'), $f->nullableInt('maxInvoiceUsdCents'), $f->nullableString('webhookUrl'), $f->nullableString('websiteUrl'), $f->nullableString('defaultReturnUrl'), $f->date('createdAt'), $f->strings('networksWithoutPayout'));
+        return new self($f->string('id'), $f->string('name'), $f->string('status'), $f->strings('enabledNetworks'), $f->nullableInt('minInvoiceUsdCents'), $f->nullableInt('maxInvoiceUsdCents'), $f->nullableString('webhookUrl'), $f->nullableString('websiteUrl'), $f->nullableString('defaultReturnUrl'), $f->date('createdAt'), $f->strings('networksWithoutPayout'), $f->nullableString('connectedPlatform'));
     }
 }

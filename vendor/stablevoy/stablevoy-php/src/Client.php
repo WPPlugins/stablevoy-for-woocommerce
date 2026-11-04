@@ -3,16 +3,11 @@
 declare (strict_types=1);
 namespace StablevoyWooVendor\Stablevoy;
 
-use StablevoyWooVendor\Http\Discovery\Exception\NotFoundException as DiscoveryNotFound;
-use StablevoyWooVendor\Http\Discovery\Psr17FactoryDiscovery;
 use StablevoyWooVendor\Psr\Http\Client\ClientInterface;
 use StablevoyWooVendor\Psr\Http\Message\RequestFactoryInterface;
 use StablevoyWooVendor\Psr\Http\Message\StreamFactoryInterface;
-use StablevoyWooVendor\Stablevoy\Exception\ConfigurationException;
-use StablevoyWooVendor\Stablevoy\Http\CurlHttpClient;
-use StablevoyWooVendor\Stablevoy\Http\ErrorFactory;
-use StablevoyWooVendor\Stablevoy\Http\HttpTransport;
 use StablevoyWooVendor\Stablevoy\Http\Transport;
+use StablevoyWooVendor\Stablevoy\Http\TransportFactory;
 use StablevoyWooVendor\Stablevoy\Resource\Invoices;
 use StablevoyWooVendor\Stablevoy\Resource\Platform;
 use StablevoyWooVendor\Stablevoy\Resource\Stores;
@@ -22,7 +17,7 @@ use StablevoyWooVendor\Stablevoy\Resource\Stores;
  */
 final class Client
 {
-    public const VERSION = '1.3.0';
+    public const VERSION = '1.4.0';
     public function __construct(private readonly Invoices $invoices, private readonly Stores $stores, private readonly Platform $platform)
     {
     }
@@ -32,19 +27,11 @@ final class Client
      */
     public static function create(string $apiKey, ClientOptions $options = new ClientOptions(), float $timeoutSeconds = 30.0): self
     {
-        try {
-            $requests = Psr17FactoryDiscovery::findRequestFactory();
-            $responses = Psr17FactoryDiscovery::findResponseFactory();
-            $streams = Psr17FactoryDiscovery::findStreamFactory();
-        } catch (DiscoveryNotFound $e) {
-            throw new ConfigurationException('No PSR-17 HTTP message factories are installed. Run "composer require nyholm/psr7" (Guzzle and Symfony projects already have them).', 0, $e);
-        }
-        return self::fromPsr($apiKey, new CurlHttpClient($responses, $streams, $timeoutSeconds), $requests, $streams, $options);
+        return self::fromTransport(TransportFactory::overCurl($apiKey, $options, $timeoutSeconds));
     }
     public static function fromPsr(string $apiKey, ClientInterface $http, RequestFactoryInterface $requests, StreamFactoryInterface $streams, ClientOptions $options = new ClientOptions()): self
     {
-        $userAgent = 'stablevoy-php/' . self::VERSION . ' PHP/' . \PHP_VERSION . ($options->userAgentSuffix === null ? '' : ' ' . $options->userAgentSuffix);
-        return self::fromTransport(new HttpTransport($apiKey, $http, $requests, $streams, $options->baseUrl, $userAgent, $options->retries, $options->sleeper, new ErrorFactory()));
+        return self::fromTransport(TransportFactory::overPsr($apiKey, $http, $requests, $streams, $options));
     }
     public static function fromTransport(Transport $transport): self
     {

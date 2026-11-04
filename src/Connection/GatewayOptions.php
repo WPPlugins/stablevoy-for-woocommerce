@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Connection;
 
-use Stablevoy\WooCommerce\Api\ConnectedShop;
+use StablevoyWooVendor\Stablevoy\Model\ConnectedStore;
 
 /** The gateway's saved connection, written by the one-click connect and Disconnect; the same options manual setup uses. */
 interface GatewayOptions
 {
-    public function saveConnection(string $apiBaseUrl, ConnectedShop $shop): void;
+    public function saveConnection(string $apiBaseUrl, ConnectedStore $shop): void;
 
     /** Clears the key, the webhook secret and the connected store name; title, description and API URL stay. */
     public function clearConnection(): void;

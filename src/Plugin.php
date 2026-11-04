@@ -9,9 +9,6 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 use StablevoyWooVendor\Nyholm\Psr7\Factory\Psr17Factory;
 use StablevoyWooVendor\Stablevoy\Http\RetryPolicy;
 use StablevoyWooVendor\Stablevoy\Webhook\Verifier;
-use Stablevoy\WooCommerce\Api\ConnectClient;
-use Stablevoy\WooCommerce\Api\JsonApiCall;
-use Stablevoy\WooCommerce\Api\KeyRevoker;
 use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
 use Stablevoy\WooCommerce\Api\WpHttpClient;
 use Stablevoy\WooCommerce\Connection\ConnectActions;
@@ -167,11 +164,6 @@ final class Plugin
         return new WpHttpClient($this->psr17, $this->psr17, $timeoutSeconds);
     }
 
-    private function jsonApi(): JsonApiCall
-    {
-        return new JsonApiCall($this->http(self::HTTP_TIMEOUT_SECONDS), $this->psr17, $this->psr17);
-    }
-
     private function connectionCheck(): ConnectionCheck
     {
         return new ConnectionCheck($this->clients(), $this->currency);
@@ -199,8 +191,8 @@ final class Plugin
         $options = new WcGatewayOptions(fn (): Gateway => $this->gateway());
         return new ConnectController(
             new ConnectStart($sessions, new Pkce(), $endpoints->connectPageUrl, $this->version()),
-            new ConnectCallback($sessions, new ConnectClient($this->jsonApi()), $options),
-            new Disconnect(new KeyRevoker($this->jsonApi()), $options),
+            new ConnectCallback($sessions, $this->clients(), $options),
+            new Disconnect($this->clients(), $options),
             $options,
             new ConnectNotices(),
             $endpoints,

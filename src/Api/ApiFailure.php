@@ -21,6 +21,12 @@ final class ApiFailure
         };
     }
 
+    /** The API's readable detail without the status and code the SDK adds to the message, for texts that show the code themselves. */
+    public static function detail(StablevoyException $e): string
+    {
+        return $e instanceof SdkApiException ? $e->detail : $e->getMessage();
+    }
+
     /** 0 when there was no HTTP answer to read. */
     public static function status(StablevoyException $e): int
     {

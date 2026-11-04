@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Connection;
 
-use Stablevoy\WooCommerce\Api\ApiException;
-use Stablevoy\WooCommerce\Api\KeyRevoker;
+use StablevoyWooVendor\Stablevoy\Exception\StablevoyException;
+use Stablevoy\WooCommerce\Api\ApiFailure;
+use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
 use Stablevoy\WooCommerce\Gateway\GatewaySettings;
 
 /**
@@ -15,7 +16,7 @@ use Stablevoy\WooCommerce\Gateway\GatewaySettings;
 final class Disconnect
 {
     public function __construct(
-        private readonly KeyRevoker $revoker,
+        private readonly StablevoyClientFactory $clients,
         private readonly GatewayOptions $options,
     ) {
     }
@@ -25,15 +26,15 @@ final class Disconnect
         $revokeError = null;
         if ($settings->apiKey !== '' && $settings->apiBaseUrl !== '') {
             try {
-                $this->revoker->revoke($settings->apiBaseUrl, $settings->apiKey);
-            } catch (ApiException $e) {
+                $this->clients->create($settings)->stores()->revokeCurrentKey();
+            } catch (StablevoyException $e) {
                 $revokeError = $e;
             }
         }
         $this->options->clearConnection();
         if ($revokeError !== null) {
             /* translators: 1: error message from the Stablevoy API, 2: error code from the Stablevoy API */
-            return ConnectResult::failure(sprintf(__('Disconnected here, but Stablevoy could not revoke the key: %1$s (%2$s). Revoke it on the API keys tab of your store in the Stablevoy dashboard.', 'stablevoy-for-woocommerce'), $revokeError->getMessage(), $revokeError->problemCode));
+            return ConnectResult::failure(sprintf(__('Disconnected here, but Stablevoy could not revoke the key: %1$s (%2$s). Revoke it on the API keys tab of your store in the Stablevoy dashboard.', 'stablevoy-for-woocommerce'), ApiFailure::detail($revokeError), ApiFailure::code($revokeError)));
         }
         return ConnectResult::success(__('Disconnected. The key was revoked on Stablevoy and removed from this shop.', 'stablevoy-for-woocommerce'));
     }

@@ -9,6 +9,7 @@ use StablevoyWooVendor\Psr\Http\Message\RequestFactoryInterface;
 use StablevoyWooVendor\Psr\Http\Message\StreamFactoryInterface;
 use StablevoyWooVendor\Stablevoy\Client;
 use StablevoyWooVendor\Stablevoy\ClientOptions;
+use StablevoyWooVendor\Stablevoy\Connect\ConnectClient;
 use StablevoyWooVendor\Stablevoy\Http\RetryPolicy;
 use Stablevoy\WooCommerce\Gateway\GatewaySettings;
 
@@ -32,6 +33,17 @@ final class StablevoyClientFactory
             $this->requests,
             $this->streams,
             new ClientOptions(baseUrl: $settings->apiBaseUrl, retries: $this->retries, userAgentSuffix: $this->userAgentSuffix),
+        );
+    }
+
+    /** The unauthenticated client that redeems a one-click connect code; the shop has no key yet. */
+    public function connect(string $apiBaseUrl): ConnectClient
+    {
+        return ConnectClient::fromPsr(
+            $this->http,
+            $this->requests,
+            $this->streams,
+            new ClientOptions(baseUrl: $apiBaseUrl, retries: $this->retries, userAgentSuffix: $this->userAgentSuffix),
         );
     }
 }
