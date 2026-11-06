@@ -17,12 +17,15 @@ final class CheckoutTerms
     /**
      * @param list<string> $enabledNetworks
      * @param list<string> $networksWithoutPayout enabled networks with no payout wallet: buyers are not offered them
+     * @param list<string> $evmNetworksBlocked enabled EVM networks left out while the EVM payout wallet is not confirmed
      */
     public function __construct(
         public readonly int $minUsdCents,
         public readonly int $maxUsdCents,
         public readonly array $enabledNetworks,
         public readonly array $networksWithoutPayout,
+        public readonly bool $evmPayoutNeedsReview,
+        public readonly array $evmNetworksBlocked,
     ) {
     }
 
@@ -39,13 +42,24 @@ final class CheckoutTerms
             min($platform->maxInvoiceUsdCents, $store->maxInvoiceUsdCents ?? $platform->maxInvoiceUsdCents),
             $store->enabledNetworks,
             $store->networksWithoutPayout,
+            $store->evmPayoutNeedsReview(),
+            $store->evmNetworksBlocked,
         );
     }
 
-    /** False when no enabled network has a payout wallet: Stablevoy refuses every invoice (payout_address_not_set). */
+    /**
+     * False when no enabled network can be paid: none has a payout wallet (payout_address_not_set), or the rest are EVM
+     * networks blocked by an EVM payout wallet that is not confirmed in the dashboard (payout_address_unacknowledged).
+     */
     public function canAcceptPayments(): bool
     {
-        return array_diff($this->enabledNetworks, $this->networksWithoutPayout) !== [];
+        return array_diff($this->enabledNetworks, $this->networksWithoutPayout, $this->evmNetworksBlocked) !== [];
+    }
+
+    /** True when every enabled network has a payout wallet, so a refusal can only come from the blocked EVM networks. */
+    public function blockedOnlyByEvmReview(): bool
+    {
+        return !$this->canAcceptPayments() && array_diff($this->enabledNetworks, $this->networksWithoutPayout) !== [];
     }
 
     public function allows(int $amountUsdCents): bool

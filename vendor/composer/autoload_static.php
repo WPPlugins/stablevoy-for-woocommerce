@@ -4,12 +4,12 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit9c8522a33ffbfd244126213fee0d7621
+class ComposerStaticInitbb847160ed1496703d4dc080d983572d
 {
     public static $classMap = array (
-        'ComposerAutoloaderInit9c8522a33ffbfd244126213fee0d7621' => __DIR__ . '/..' . '/composer/autoload_real.php',
+        'ComposerAutoloaderInitbb847160ed1496703d4dc080d983572d' => __DIR__ . '/..' . '/composer/autoload_real.php',
         'Composer\\Autoload\\ClassLoader' => __DIR__ . '/..' . '/composer/ClassLoader.php',
-        'Composer\\Autoload\\ComposerStaticInit9c8522a33ffbfd244126213fee0d7621' => __DIR__ . '/..' . '/composer/autoload_static.php',
+        'Composer\\Autoload\\ComposerStaticInitbb847160ed1496703d4dc080d983572d' => __DIR__ . '/..' . '/composer/autoload_static.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => __DIR__ . '/..' . '/php-http/discovery/src/ClassDiscovery.php',
         'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => __DIR__ . '/..' . '/php-http/discovery/src/Composer/Plugin.php',
@@ -136,6 +136,7 @@ class ComposerStaticInit9c8522a33ffbfd244126213fee0d7621
         'Stablevoy\\WooCommerce\\Connection\\ShopAddresses' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Connection/ShopAddresses.php',
         'Stablevoy\\WooCommerce\\Connection\\WpTransientConnectSessions' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Connection/WpTransientConnectSessions.php',
         'Stablevoy\\WooCommerce\\Gateway\\BlocksPaymentMethod' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Gateway/BlocksPaymentMethod.php',
+        'Stablevoy\\WooCommerce\\Gateway\\CheckoutTermsCache' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Gateway/CheckoutTermsCache.php',
         'Stablevoy\\WooCommerce\\Gateway\\Gateway' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Gateway/Gateway.php',
         'Stablevoy\\WooCommerce\\Gateway\\GatewaySettings' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Gateway/GatewaySettings.php',
         'Stablevoy\\WooCommerce\\Gateway\\WcGatewayOptions' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Gateway/WcGatewayOptions.php',
@@ -157,7 +158,7 @@ class ComposerStaticInit9c8522a33ffbfd244126213fee0d7621
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit9c8522a33ffbfd244126213fee0d7621::$classMap;
+            $loader->classMap = ComposerStaticInitbb847160ed1496703d4dc080d983572d::$classMap;
 
         }, null, ClassLoader::class);
     }

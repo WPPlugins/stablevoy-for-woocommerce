@@ -6,6 +6,7 @@ namespace Stablevoy\WooCommerce\Webhook;
 
 use StablevoyWooVendor\Stablevoy\Exception\SignatureException;
 use StablevoyWooVendor\Stablevoy\Webhook\Verifier;
+use Stablevoy\WooCommerce\Gateway\CheckoutTermsCache;
 use Stablevoy\WooCommerce\Order\OrderPaymentService;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -17,6 +18,7 @@ final class WebhookController
     public function __construct(
         private readonly ?Verifier $verifier,
         private readonly OrderPaymentService $payments,
+        private readonly CheckoutTermsCache $terms,
     ) {
     }
 
@@ -44,6 +46,11 @@ final class WebhookController
             return $e->getPrevious() === null
                 ? new WP_REST_Response(['error' => 'invalid signature'], 401)
                 : new WP_REST_Response(['error' => 'malformed event'], 400);
+        }
+        if ($event->type === 'store.payout_attention') {
+            // The EVM payout status of the store changed: the next checkout and admin page read it fresh.
+            $this->terms->clear();
+            return new WP_REST_Response(['result' => 'store terms refreshed'], 200);
         }
         $outcome = $this->payments->handle(WebhookEvent::fromSdk($event));
         return new WP_REST_Response(['result' => $outcome->message], $outcome->status);

@@ -13,6 +13,7 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 
 delete_option('woocommerce_stablevoy_settings');
 delete_transient('stablevoy_limits');
+delete_transient('stablevoy_checkout_terms');
 delete_transient('stablevoy_limits_failed');
 
 global $wpdb;

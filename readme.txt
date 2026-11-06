@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.1
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -97,6 +97,11 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.6.0 =
+* When your EVM payout address is a smart contract wallet or an EIP-7702 delegation that is not confirmed in the Stablevoy dashboard, or it changed since you confirmed it, the WooCommerce admin now says so and names the networks buyers are not offered until you review it. Test connection says it too, and the payment method is hidden when no other network is left.
+* Stablevoy tells the shop at once when this status changes, so the notice appears and goes away without waiting for the ten-minute cache. Before, the shop answered that event with an error.
+* Uses the Stablevoy PHP SDK 1.5.
 
 = 1.5.1 =
 * Connecting in one click and disconnecting now go through the Stablevoy PHP SDK, like every other call of the plugin.

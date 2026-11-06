@@ -81,7 +81,7 @@ final class ConnectionCheck
         return [
             new CheckLine($connection, true, $connected),
             new CheckLine(__('Webhook URL', 'stablevoy-for-woocommerce'), $webhookOk, $webhook),
-            new CheckLine(__('Payout address', 'stablevoy-for-woocommerce'), $limits->canAcceptPayments(), $this->payout($limits)),
+            new CheckLine(__('Payout address', 'stablevoy-for-woocommerce'), $limits->canAcceptPayments() && !$limits->evmPayoutNeedsReview, $this->payout($limits)),
             new CheckLine(
                 __('Invoice range', 'stablevoy-for-woocommerce'),
                 true,
@@ -98,6 +98,13 @@ final class ConnectionCheck
 
     private function payout(CheckoutTerms $terms): string
     {
+        if ($terms->blockedOnlyByEvmReview()) {
+            return __('Your EVM payout address is not confirmed in the Stablevoy dashboard (or it changed since you confirmed it), so every invoice is refused and the payment method is hidden. Review it on the dashboard.', 'stablevoy-for-woocommerce');
+        }
+        if ($terms->evmPayoutNeedsReview && $terms->canAcceptPayments()) {
+            /* translators: %s: comma-separated network keys */
+            return sprintf(__('Your EVM payout address is not confirmed in the Stablevoy dashboard (or it changed since you confirmed it). Buyers are not offered %s until you review it there.', 'stablevoy-for-woocommerce'), implode(', ', $terms->evmNetworksBlocked));
+        }
         if (!$terms->canAcceptPayments()) {
             return __('No payout address is set in the Stablevoy dashboard for any network of the store, so every invoice is refused and the payment method is hidden. Set it on the dashboard.', 'stablevoy-for-woocommerce');
         }

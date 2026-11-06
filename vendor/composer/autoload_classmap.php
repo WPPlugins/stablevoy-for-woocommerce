@@ -6,9 +6,9 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname(dirname($vendorDir));
 
 return array(
-    'ComposerAutoloaderInit9c8522a33ffbfd244126213fee0d7621' => $vendorDir . '/composer/autoload_real.php',
+    'ComposerAutoloaderInitbb847160ed1496703d4dc080d983572d' => $vendorDir . '/composer/autoload_real.php',
     'Composer\\Autoload\\ClassLoader' => $vendorDir . '/composer/ClassLoader.php',
-    'Composer\\Autoload\\ComposerStaticInit9c8522a33ffbfd244126213fee0d7621' => $vendorDir . '/composer/autoload_static.php',
+    'Composer\\Autoload\\ComposerStaticInitbb847160ed1496703d4dc080d983572d' => $vendorDir . '/composer/autoload_static.php',
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => $vendorDir . '/php-http/discovery/src/ClassDiscovery.php',
     'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => $vendorDir . '/php-http/discovery/src/Composer/Plugin.php',
@@ -135,6 +135,7 @@ return array(
     'Stablevoy\\WooCommerce\\Connection\\ShopAddresses' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/ShopAddresses.php',
     'Stablevoy\\WooCommerce\\Connection\\WpTransientConnectSessions' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/WpTransientConnectSessions.php',
     'Stablevoy\\WooCommerce\\Gateway\\BlocksPaymentMethod' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/BlocksPaymentMethod.php',
+    'Stablevoy\\WooCommerce\\Gateway\\CheckoutTermsCache' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/CheckoutTermsCache.php',
     'Stablevoy\\WooCommerce\\Gateway\\Gateway' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/Gateway.php',
     'Stablevoy\\WooCommerce\\Gateway\\GatewaySettings' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/GatewaySettings.php',
     'Stablevoy\\WooCommerce\\Gateway\\WcGatewayOptions' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/WcGatewayOptions.php',

@@ -33,6 +33,7 @@ use Stablevoy\WooCommerce\Order\OrderPaymentService;
 use Stablevoy\WooCommerce\Order\WcOrderRepository;
 use Stablevoy\WooCommerce\Order\WpOptionOrderLock;
 use Stablevoy\WooCommerce\Webhook\WebhookController;
+use Stablevoy\WooCommerce\Gateway\CheckoutTermsCache;
 
 /** Composition root: the only place that constructs the plugin's objects, and hook registration. */
 final class Plugin
@@ -112,13 +113,24 @@ final class Plugin
         if ($this->gateway()->limitsUnavailable()) {
             $problems[] = __('the Stablevoy API could not be reached for the invoice limits a moment ago (checked again in a minute)', 'stablevoy-for-woocommerce');
         }
-        if ($terms !== null && !$terms->canAcceptPayments()) {
+        if ($terms !== null && $terms->blockedOnlyByEvmReview()) {
+            $problems[] = __('your EVM payout address is not confirmed in the Stablevoy dashboard (or it changed since you confirmed it), so every invoice would be refused until you review it there', 'stablevoy-for-woocommerce');
+        } elseif ($terms !== null && !$terms->canAcceptPayments()) {
             $problems[] = __('no payout address is set in the Stablevoy dashboard for any network of the store, so every invoice would be refused', 'stablevoy-for-woocommerce');
         }
         if ($problems !== []) {
             /* translators: %s: semicolon-separated list of problems */
             echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Stablevoy is enabled but not offered at checkout: %s.', 'stablevoy-for-woocommerce'), implode('; ', $problems))) . '</p></div>';
             return;
+        }
+        if ($terms !== null && $terms->evmPayoutNeedsReview) {
+            printf(
+                '<div class="notice notice-warning"><p>%s <a href="%s" target="_blank" rel="noreferrer">%s</a></p></div>',
+                /* translators: %s: comma-separated network keys */
+                esc_html(sprintf(__('Stablevoy: your EVM payout address is not confirmed in the Stablevoy dashboard (or it changed since you confirmed it). Customers cannot pay with USDC or USDT on %s until you review it there. Your other networks are not affected.', 'stablevoy-for-woocommerce'), implode(', ', $terms->evmNetworksBlocked))),
+                esc_url(SettingsScreen::DASHBOARD_URL),
+                esc_html__('Open the Stablevoy dashboard', 'stablevoy-for-woocommerce'),
+            );
         }
         if ($terms !== null && $terms->networksWithoutPayout !== []) {
             /* translators: %s: comma-separated network names */
@@ -217,6 +229,7 @@ final class Plugin
         return new WebhookController(
             $secret === '' ? null : new Verifier($secret, self::WEBHOOK_TOLERANCE_SECONDS),
             new OrderPaymentService(new WcOrderRepository($this->money), new WpOptionOrderLock(self::ORDER_LOCK_SECONDS)),
+            new CheckoutTermsCache(),
         );
     }
 }

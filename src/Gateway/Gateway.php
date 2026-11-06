@@ -26,7 +26,8 @@ use WC_Payment_Gateway;
 final class Gateway extends WC_Payment_Gateway
 {
     public const ID = 'stablevoy';
-    public const LIMITS_TRANSIENT = 'stablevoy_limits';
+    /** Renamed in 1.6.0: CheckoutTerms gained fields, and a terms object cached by an older version must not be read. */
+    public const LIMITS_TRANSIENT = 'stablevoy_checkout_terms';
     /** Set for a minute after a failed limits lookup, so an unreachable API does not slow every checkout page. */
     public const LIMITS_FAILED_TRANSIENT = 'stablevoy_limits_failed';
     private const SECRET_FIELDS = ['api_key', 'webhook_secret'];
