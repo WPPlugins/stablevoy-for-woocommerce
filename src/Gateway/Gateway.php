@@ -31,6 +31,8 @@ final class Gateway extends WC_Payment_Gateway
     /** Set for a minute after a failed limits lookup, so an unreachable API does not slow every checkout page. */
     public const LIMITS_FAILED_TRANSIENT = 'stablevoy_limits_failed';
     private const SECRET_FIELDS = ['api_key', 'webhook_secret'];
+    public const FLOW_REDIRECT = 'redirect';
+    public const FLOW_WIDGET = 'widget';
 
     /**
      * @param StablevoyClientFactory $invoiceClients for invoice creation (generous timeout)
@@ -72,6 +74,16 @@ final class Gateway extends WC_Payment_Gateway
             'api_base_url' => ['title' => __('API URL', 'stablevoy-for-woocommerce'), 'type' => 'text', 'description' => __('Copy it from the WooCommerce card on the Integrations tab of your store in the Stablevoy dashboard, for example https://api.stablevoy.com', 'stablevoy-for-woocommerce'), 'default' => ''],
             'api_key' => ['title' => __('API key', 'stablevoy-for-woocommerce'), 'type' => 'password', 'description' => __('Created in the same place and shown once. Starts with sk_live_ (or sk_test_ on testnets).', 'stablevoy-for-woocommerce'), 'default' => ''],
             'webhook_secret' => ['title' => __('Webhook signing secret', 'stablevoy-for-woocommerce'), 'type' => 'password', 'description' => __('Shown once when the webhook URL is set in the dashboard; a new one can be made there. Starts with whsec_.', 'stablevoy-for-woocommerce'), 'default' => ''],
+            'payment_flow' => [
+                'title' => __('How the customer pays', 'stablevoy-for-woocommerce'),
+                'type' => 'select',
+                'options' => [
+                    self::FLOW_REDIRECT => __('Stablevoy payment page', 'stablevoy-for-woocommerce'),
+                    self::FLOW_WIDGET => __('On this site (widget)', 'stablevoy-for-woocommerce'),
+                ],
+                'description' => __('The widget shows the same payment page in a window on your order page. It loads a script from stablevoy.com and works only when the store website in the Stablevoy dashboard is this shop\'s address; "Test connection" checks it.', 'stablevoy-for-woocommerce'),
+                'default' => self::FLOW_REDIRECT,
+            ],
         ];
     }
 
@@ -139,6 +151,7 @@ final class Gateway extends WC_Payment_Gateway
             trim((string) $this->get_option('api_base_url')),
             trim((string) $this->get_option('api_key')),
             trim((string) $this->get_option('webhook_secret')),
+            $this->get_option('payment_flow') === self::FLOW_WIDGET,
         );
     }
 
@@ -180,7 +193,8 @@ final class Gateway extends WC_Payment_Gateway
         $order->setInvoiceId($created->invoice->id);
         /* translators: %s: Stablevoy invoice id */
         $order->setStatus('pending', sprintf(__('Stablevoy: waiting for the customer to pay invoice %s', 'stablevoy-for-woocommerce'), $created->invoice->id));
-        return ['result' => 'success', 'redirect' => $created->checkoutUrl];
+        // Widget: the order pay page of this shop opens the payment page in a window (PayPage, spec SPEC-widget C.3).
+        return ['result' => 'success', 'redirect' => $this->settings()->widget ? $wcOrder->get_checkout_payment_url(true) : $created->checkoutUrl];
     }
 
     /** True for a minute after the API could not be reached for the checkout terms (shown in the admin notice). */

@@ -34,6 +34,9 @@ use Stablevoy\WooCommerce\Order\WcOrderRepository;
 use Stablevoy\WooCommerce\Order\WpOptionOrderLock;
 use Stablevoy\WooCommerce\Webhook\WebhookController;
 use Stablevoy\WooCommerce\Gateway\CheckoutTermsCache;
+use Stablevoy\WooCommerce\Gateway\PayPage;
+use Stablevoy\WooCommerce\Order\CancellationGuard;
+use Stablevoy\WooCommerce\Order\InvoiceCanceller;
 
 /** Composition root: the only place that constructs the plugin's objects, and hook registration. */
 final class Plugin
@@ -48,11 +51,16 @@ final class Plugin
     /** Production endpoints of the one-click connect; development sites override them with filters (ConnectEndpoints). */
     private const DEFAULT_API_BASE_URL = 'https://api.stablevoy.com';
     private const DEFAULT_CONNECT_URL = 'https://stablevoy.com/app/connect/';
+    /** The payment widget and the hosted payment page; development sites override them with filters. */
+    private const DEFAULT_WIDGET_SCRIPT_URL = 'https://stablevoy.com/js/v1/stablevoy.js';
+    private const DEFAULT_PAY_PAGE_URL = 'https://stablevoy.com/pay/?i=';
 
     private ?Gateway $gateway = null;
     private ?StablevoyClientFactory $clients = null;
     private ?StablevoyClientFactory $checkoutClients = null;
     private ?ConnectActions $connectActions = null;
+    /** Shared by the webhook handler and the order-cancelled listener of one request. */
+    private readonly CancellationGuard $cancellations;
     private readonly Psr17Factory $psr17;
 
     public function __construct(
@@ -61,6 +69,7 @@ final class Plugin
         private readonly MoneyConverter $money,
     ) {
         $this->psr17 = new Psr17Factory();
+        $this->cancellations = new CancellationGuard();
     }
 
     public function boot(): void
@@ -92,10 +101,36 @@ final class Plugin
         add_action('rest_api_init', function (): void {
             $this->webhookController()->register();
         });
+        add_action('woocommerce_order_status_cancelled', [$this, 'onOrderCancelled'], 10, 2);
+        $this->payPage()->register();
         add_action('admin_notices', [$this, 'configurationNotice']);
         add_action('admin_enqueue_scripts', [$this, 'adminAssets']);
         (new ConnectionAjax($this->connectionCheck(), fn () => $this->gateway()->settings()))->register();
         $this->connectController()->register();
+    }
+
+    /** An unpaid Stablevoy order cancelled in the shop cancels its invoice (spec SPEC-widget D.1). */
+    public function onOrderCancelled(int $orderId, mixed $wcOrder): void
+    {
+        if (!$wcOrder instanceof \WC_Order || $wcOrder->get_payment_method() !== Gateway::ID) {
+            return;
+        }
+        $order = (new WcOrderRepository($this->money))->find($orderId);
+        if ($order !== null) {
+            (new InvoiceCanceller($this->clients(), fn () => $this->gateway()->settings(), $this->cancellations))->orderCancelled($order);
+        }
+    }
+
+    private function payPage(): PayPage
+    {
+        return new PayPage(
+            new WcOrderRepository($this->money),
+            $this->pluginFile,
+            $this->version(),
+            (string) apply_filters('stablevoy_widget_script_url', self::DEFAULT_WIDGET_SCRIPT_URL),
+            (string) apply_filters('stablevoy_pay_page_url', self::DEFAULT_PAY_PAGE_URL),
+            fn (\WC_Order $order): string => $this->gateway()->get_return_url($order),
+        );
     }
 
     /** A misconfigured gateway is hidden at checkout, so the admin must see why (no silent failure). */
@@ -228,7 +263,7 @@ final class Plugin
         $secret = $this->gateway()->settings()->webhookSecret;
         return new WebhookController(
             $secret === '' ? null : new Verifier($secret, self::WEBHOOK_TOLERANCE_SECONDS),
-            new OrderPaymentService(new WcOrderRepository($this->money), new WpOptionOrderLock(self::ORDER_LOCK_SECONDS)),
+            new OrderPaymentService(new WcOrderRepository($this->money), new WpOptionOrderLock(self::ORDER_LOCK_SECONDS), $this->cancellations),
             new CheckoutTermsCache(),
         );
     }

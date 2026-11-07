@@ -21,13 +21,14 @@
       .then(function (r) { return r.json(); })
       .then(function (json) {
         list.textContent = '';
-        const lines = json.success ? json.data.lines : [{ label: 'Connection', ok: false, detail: (json.data && json.data.message) || 'The test failed.' }];
+        const lines = json.success ? json.data.lines : [{ label: 'Connection', state: 'bad', detail: (json.data && json.data.message) || 'The test failed.' }];
+        const marks = { ok: '✓ ', warn: '! ', bad: '✗ ' };
         lines.forEach(function (line) {
           const li = document.createElement('li');
-          li.className = line.ok ? 'is-ok' : 'is-bad';
+          li.className = 'is-' + line.state;
           const mark = document.createElement('span');
           mark.setAttribute('aria-hidden', 'true');
-          mark.textContent = line.ok ? '✓ ' : '✗ ';
+          mark.textContent = marks[line.state];
           const label = document.createElement('strong');
           label.textContent = line.label + ': ';
           li.append(mark, label, document.createTextNode(line.detail));

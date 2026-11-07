@@ -5,6 +5,7 @@
 .stablevoy-status ul { margin: 8px 0 12px; }
 .stablevoy-status li.is-ok span { color: #0f7b5f; }
 .stablevoy-status li.is-bad span { color: #b42318; }
+.stablevoy-status li.is-warn span { color: #b54708; font-weight: 700; }
 .stablevoy-connect { max-width: 860px; background: #fff; border: 1px solid #dcdcde; border-left: 4px solid #0f7b5f; padding: 4px 16px; margin: 16px 0 8px; }
 .stablevoy-connect .button { margin-right: 6px; }
 .stablevoy-enable { background: #f0f6f4; padding: 8px 12px; }

@@ -31,7 +31,7 @@ final class ConnectionAjax
         $settings = ($this->settings)();
         $lines = [
             ...$this->check->local($settings, get_woocommerce_currency()),
-            ...$this->check->live($settings, rest_url('stablevoy/v1/webhook')),
+            ...$this->check->live($settings, rest_url('stablevoy/v1/webhook'), home_url('/')),
         ];
         wp_send_json_success(['lines' => array_map(static fn (CheckLine $l): array => $l->toArray(), $lines)]);
     }

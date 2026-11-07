@@ -59,7 +59,8 @@ final class SettingsScreen
 
     private function line(CheckLine $line): string
     {
-        return '<li class="' . ($line->ok ? 'is-ok' : 'is-bad') . '"><span aria-hidden="true">' . ($line->ok ? '&#10003;' : '&#10007;') . '</span> <strong>'
+        $marks = ['ok' => '&#10003;', 'warn' => '!', 'bad' => '&#10007;'];
+        return '<li class="is-' . $line->state() . '"><span aria-hidden="true">' . $marks[$line->state()] . '</span> <strong>'
             . esc_html($line->label) . ':</strong> ' . esc_html($line->detail) . '</li>';
     }
 }

@@ -11,6 +11,8 @@ final class GatewaySettings
         public readonly string $apiBaseUrl,
         public readonly string $apiKey,
         public readonly string $webhookSecret,
+        /** How the buyer pays: on the Stablevoy payment page (false, the default) or in the widget on this shop. */
+        public readonly bool $widget = false,
     ) {
     }
 

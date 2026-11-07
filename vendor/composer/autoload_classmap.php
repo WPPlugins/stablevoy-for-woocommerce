@@ -6,9 +6,9 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname(dirname($vendorDir));
 
 return array(
-    'ComposerAutoloaderInitbb847160ed1496703d4dc080d983572d' => $vendorDir . '/composer/autoload_real.php',
+    'ComposerAutoloaderInit7a2820f300ade82a9c8af88b45aba0e5' => $vendorDir . '/composer/autoload_real.php',
     'Composer\\Autoload\\ClassLoader' => $vendorDir . '/composer/ClassLoader.php',
-    'Composer\\Autoload\\ComposerStaticInitbb847160ed1496703d4dc080d983572d' => $vendorDir . '/composer/autoload_static.php',
+    'Composer\\Autoload\\ComposerStaticInit7a2820f300ade82a9c8af88b45aba0e5' => $vendorDir . '/composer/autoload_static.php',
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => $vendorDir . '/php-http/discovery/src/ClassDiscovery.php',
     'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => $vendorDir . '/php-http/discovery/src/Composer/Plugin.php',
@@ -100,6 +100,7 @@ return array(
     'StablevoyWooVendor\\Stablevoy\\Model\\Limits' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Limits.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\Network' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Network.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\Payment' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Payment.php',
+    'StablevoyWooVendor\\Stablevoy\\Model\\PayoutAddresses' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/PayoutAddresses.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\Pricing' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Pricing.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\Store' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Store.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\Token' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Token.php',
@@ -138,9 +139,12 @@ return array(
     'Stablevoy\\WooCommerce\\Gateway\\CheckoutTermsCache' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/CheckoutTermsCache.php',
     'Stablevoy\\WooCommerce\\Gateway\\Gateway' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/Gateway.php',
     'Stablevoy\\WooCommerce\\Gateway\\GatewaySettings' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/GatewaySettings.php',
+    'Stablevoy\\WooCommerce\\Gateway\\PayPage' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/PayPage.php',
     'Stablevoy\\WooCommerce\\Gateway\\WcGatewayOptions' => $baseDir . '/stablevoy-for-woocommerce/src/Gateway/WcGatewayOptions.php',
     'Stablevoy\\WooCommerce\\Guard\\CurrencyGuard' => $baseDir . '/stablevoy-for-woocommerce/src/Guard/CurrencyGuard.php',
     'Stablevoy\\WooCommerce\\Guard\\MoneyConverter' => $baseDir . '/stablevoy-for-woocommerce/src/Guard/MoneyConverter.php',
+    'Stablevoy\\WooCommerce\\Order\\CancellationGuard' => $baseDir . '/stablevoy-for-woocommerce/src/Order/CancellationGuard.php',
+    'Stablevoy\\WooCommerce\\Order\\InvoiceCanceller' => $baseDir . '/stablevoy-for-woocommerce/src/Order/InvoiceCanceller.php',
     'Stablevoy\\WooCommerce\\Order\\OrderLock' => $baseDir . '/stablevoy-for-woocommerce/src/Order/OrderLock.php',
     'Stablevoy\\WooCommerce\\Order\\OrderPaymentService' => $baseDir . '/stablevoy-for-woocommerce/src/Order/OrderPaymentService.php',
     'Stablevoy\\WooCommerce\\Order\\OrderRepository' => $baseDir . '/stablevoy-for-woocommerce/src/Order/OrderRepository.php',

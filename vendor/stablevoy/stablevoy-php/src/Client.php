@@ -17,7 +17,7 @@ use StablevoyWooVendor\Stablevoy\Resource\Stores;
  */
 final class Client
 {
-    public const VERSION = '1.5.0';
+    public const VERSION = '1.6.0';
     public function __construct(private readonly Invoices $invoices, private readonly Stores $stores, private readonly Platform $platform)
     {
     }

@@ -38,7 +38,11 @@ final class Store
          * or null when the account has no EVM payout wallet.
          */
         public readonly ?string $evmPayoutStatus,
-        public readonly array $evmNetworksBlocked
+        public readonly array $evmNetworksBlocked,
+        /** The account's payout wallets per network family. */
+        public readonly PayoutAddresses $payoutAddresses,
+        /** The store's payment window: how long its invoices can be paid, in minutes, when the request names none; null means the platform default. */
+        public readonly ?int $invoiceLifetimeMinutes
     )
     {
     }
@@ -62,6 +66,6 @@ final class Store
     }
     public static function fromFields(Fields $f): self
     {
-        return new self($f->string('id'), $f->string('name'), $f->string('status'), $f->strings('enabledNetworks'), $f->nullableInt('minInvoiceUsdCents'), $f->nullableInt('maxInvoiceUsdCents'), $f->nullableString('webhookUrl'), $f->nullableString('websiteUrl'), $f->nullableString('defaultReturnUrl'), $f->date('createdAt'), $f->strings('networksWithoutPayout'), $f->nullableString('connectedPlatform'), $f->nullableString('evmPayoutStatus'), $f->strings('evmNetworksBlocked'));
+        return new self($f->string('id'), $f->string('name'), $f->string('status'), $f->strings('enabledNetworks'), $f->nullableInt('minInvoiceUsdCents'), $f->nullableInt('maxInvoiceUsdCents'), $f->nullableString('webhookUrl'), $f->nullableString('websiteUrl'), $f->nullableString('defaultReturnUrl'), $f->date('createdAt'), $f->strings('networksWithoutPayout'), $f->nullableString('connectedPlatform'), $f->nullableString('evmPayoutStatus'), $f->strings('evmNetworksBlocked'), PayoutAddresses::fromFields($f->object('payoutAddresses')), $f->nullableInt('invoiceLifetimeMinutes'));
     }
 }

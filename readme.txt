@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,8 @@ Accept USDT TRC20 on Tron with no fee, USDT BEP20 and USDC on BNB Chain (BSC), a
 * Orders move to Processing on their own once the payment is confirmed on chain; status changes arrive as signed webhooks.
 * Underpaid, overpaid and late payments are recognised and noted on the order.
 * Sender addresses are screened against the OFAC sanctions list.
+* Pay on the Stablevoy payment page, or in a window on your own order page (the payment widget).
+* Cancelling an unpaid order cancels its invoice, so the customer is told not to pay it.
 * Works with the block checkout and the classic checkout, and with High-Performance Order Storage.
 
 = Pricing =
@@ -41,7 +43,7 @@ On the payment page the customer can pay on Tron with TronLink in the browser or
 
 = External service =
 
-This plugin connects to the Stablevoy API (https://api.stablevoy.com, or the URL you configure) to create an invoice for each order and to read your invoice limits and which of the store's networks have a payout address. It sends the order total, the order id and the order return URL. When you click Connect to Stablevoy, your browser opens https://stablevoy.com/app/connect/ with this shop's address, settings page address and webhook address; after you confirm there, the plugin sends a one-time code back to the Stablevoy API to receive the shop's API key and webhook secret. Disconnect asks the Stablevoy API to revoke that key. Stablevoy sends signed webhooks back to your site when a payment is confirmed. Terms of service: https://stablevoy.com/terms/ Privacy policy: https://stablevoy.com/privacy/
+This plugin connects to the Stablevoy API (https://api.stablevoy.com, or the URL you configure) to create an invoice for each order and to read your invoice limits and which of the store's networks have a payout address. It sends the order total, the order id and the order return URL. When you click Connect to Stablevoy, your browser opens https://stablevoy.com/app/connect/ with this shop's address, settings page address and webhook address; after you confirm there, the plugin sends a one-time code back to the Stablevoy API to receive the shop's API key and webhook secret. Disconnect asks the Stablevoy API to revoke that key. When an unpaid order is cancelled, the plugin asks the Stablevoy API to cancel its invoice. Stablevoy sends signed webhooks back to your site when a payment is confirmed or an invoice is cancelled. If you choose the payment widget ("How the customer pays", "On this site (widget)"), the order pay page loads the script https://stablevoy.com/js/v1/stablevoy.js, which shows the payment page https://stablevoy.com/pay/embed/ in a window; the browser sends it the invoice id and the address of your shop, nothing else, and nothing is used for tracking. With the default setting the customer is sent to the Stablevoy payment page instead and no script is loaded on your site. Terms of service: https://stablevoy.com/terms/ Privacy policy: https://stablevoy.com/privacy/
 
 == Installation ==
 
@@ -81,6 +83,14 @@ No. On Tron there are no contracts and nothing to forward: the customer pays you
 
 Yes. Invoices are in US dollars, so the WooCommerce store currency must be USD.
 
+= Can customers pay without leaving my shop? =
+
+Yes. Set "How the customer pays" to "On this site (widget)": after placing the order the customer pays in a window on your order page. Set the store website in the Stablevoy dashboard to your shop's address first; Test connection checks it. A link to the full payment page is always there for a wallet that does not work inside the window.
+
+= How long does the customer have to pay? =
+
+As long as the payment window of your store in the Stablevoy dashboard (store Settings), 60 minutes unless you change it, from 15 minutes up to 7 days. Test connection shows the current value.
+
 = Can one Stablevoy store be connected to several sites? =
 
 No, a Stablevoy store serves one site. For another site, create another store; you can do it right on the Connect to Stablevoy screen.
@@ -97,6 +107,16 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.7.0 =
+* Payment widget: with "How the customer pays" set to "On this site (widget)", the customer pays in a Stablevoy window on your order page instead of leaving the shop. The default stays the Stablevoy payment page. Test connection checks that the store website in Stablevoy is this shop, which the widget needs.
+* Cancelling an unpaid order now cancels its Stablevoy invoice, so the payment page tells the customer not to pay. If the invoice is no longer waiting for payment, the order notes say so.
+* An invoice cancelled in the Stablevoy dashboard cancels its pending order, with a note.
+* Test connection shows how long customers have to pay (the payment window of the store, set in the Stablevoy dashboard).
+* The pay button takes your theme's button style, and closing the payment window tells the customer how to open it again.
+* Test connection marks networks left out for lack of a payout address with a warning instead of a check mark.
+* Messages that pointed to the API keys tab of the Stablevoy dashboard now point to the WooCommerce card on the Integrations tab, where keys and the webhook live now.
+* Uses the Stablevoy PHP SDK 1.6.
 
 = 1.6.0 =
 * When your EVM payout address is a smart contract wallet or an EIP-7702 delegation that is not confirmed in the Stablevoy dashboard, or it changed since you confirmed it, the WooCommerce admin now says so and names the networks buyers are not offered until you review it. Test connection says it too, and the payment method is hidden when no other network is left.

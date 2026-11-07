@@ -11,12 +11,20 @@ final class CheckLine
         public readonly string $label,
         public readonly bool $ok,
         public readonly string $detail,
+        /** Works, but something is left out that the shop owner should fix (shown with "!", not a check mark). */
+        public readonly bool $warning = false,
     ) {
     }
 
-    /** @return array{label: string, ok: bool, detail: string} */
+    /** "ok", "warn" or "bad": how the status list marks the line. */
+    public function state(): string
+    {
+        return !$this->ok ? 'bad' : ($this->warning ? 'warn' : 'ok');
+    }
+
+    /** @return array{label: string, ok: bool, state: string, detail: string} */
     public function toArray(): array
     {
-        return ['label' => $this->label, 'ok' => $this->ok, 'detail' => $this->detail];
+        return ['label' => $this->label, 'ok' => $this->ok, 'state' => $this->state(), 'detail' => $this->detail];
     }
 }

@@ -49,8 +49,11 @@ final class ConnectionCheck
         ];
     }
 
-    /** @return list<CheckLine> */
-    public function live(GatewaySettings $settings, string $expectedWebhookUrl): array
+    /**
+     * @param string $shopUrl this shop's home URL: in widget mode the store website in Stablevoy must have its origin
+     * @return list<CheckLine>
+     */
+    public function live(GatewaySettings $settings, string $expectedWebhookUrl, string $shopUrl): array
     {
         $connection = __('Connection', 'stablevoy-for-woocommerce');
         if ($settings->missing() !== []) {
@@ -60,6 +63,7 @@ final class ConnectionCheck
         try {
             $store = $client->stores()->current();
             $limits = CheckoutTerms::read($client);
+            $platform = $client->platform()->limits();
         } catch (StablevoyException $e) {
             return [new CheckLine($connection, false, $this->explain($e, $settings))];
         }
@@ -78,10 +82,22 @@ final class ConnectionCheck
             /* translators: 1: webhook URL set in Stablevoy, 2: this shop's webhook URL */
             $webhook = sprintf(__('Stablevoy sends events to %1$s. Set it to %2$s in the dashboard.', 'stablevoy-for-woocommerce'), $store->webhookUrl, $expectedWebhookUrl);
         }
-        return [
+        $minutes = $store->invoiceLifetimeMinutes ?? $platform->defaultInvoiceLifetimeMinutes;
+        $window = $store->invoiceLifetimeMinutes === null
+            /* translators: %d: minutes */
+            ? sprintf(__('Customers have %d minutes to pay (the Stablevoy default). Change it in the Stablevoy dashboard, store Settings, Payment window.', 'stablevoy-for-woocommerce'), $minutes)
+            /* translators: %d: minutes */
+            : sprintf(__('Customers have %d minutes to pay, as set in the Stablevoy dashboard (store Settings, Payment window).', 'stablevoy-for-woocommerce'), $minutes);
+        $lines = [
             new CheckLine($connection, true, $connected),
             new CheckLine(__('Webhook URL', 'stablevoy-for-woocommerce'), $webhookOk, $webhook),
-            new CheckLine(__('Payout address', 'stablevoy-for-woocommerce'), $limits->canAcceptPayments() && !$limits->evmPayoutNeedsReview, $this->payout($limits)),
+            new CheckLine(
+                __('Payout address', 'stablevoy-for-woocommerce'),
+                $limits->canAcceptPayments() && !$limits->evmPayoutNeedsReview,
+                $this->payout($limits),
+                // Payments work, but some networks are not offered: a warning, never a plain check mark.
+                $limits->networksWithoutPayout !== [],
+            ),
             new CheckLine(
                 __('Invoice range', 'stablevoy-for-woocommerce'),
                 true,
@@ -93,7 +109,37 @@ final class ConnectionCheck
                     $store->enabledNetworks === [] ? __('none', 'stablevoy-for-woocommerce') : implode(', ', $store->enabledNetworks),
                 ),
             ),
+            new CheckLine(__('Payment window', 'stablevoy-for-woocommerce'), true, $window),
         ];
+        if ($settings->widget) {
+            $lines[] = $this->widget($store->websiteUrl, $shopUrl);
+        }
+        return $lines;
+    }
+
+    /** The payment page shows itself in the widget only on the store website (spec SPEC-widget C.2). */
+    private function widget(?string $websiteUrl, string $shopUrl): CheckLine
+    {
+        $label = __('Payment widget', 'stablevoy-for-woocommerce');
+        $shop = self::origin($shopUrl);
+        if ($websiteUrl === null) {
+            /* translators: %s: this shop's address */
+            return new CheckLine($label, false, sprintf(__('No store website is set in Stablevoy, so the widget shows customers no payment details. Set it to %s in the dashboard, store Settings.', 'stablevoy-for-woocommerce'), $shop));
+        }
+        if (self::origin($websiteUrl) !== $shop) {
+            /* translators: 1: store website set in Stablevoy, 2: this shop's address */
+            return new CheckLine($label, false, sprintf(__('The store website in Stablevoy is %1$s, but this shop is %2$s, so the widget shows customers no payment details. Set the website to %2$s in the dashboard, store Settings.', 'stablevoy-for-woocommerce'), $websiteUrl, $shop));
+        }
+        return new CheckLine($label, true, __('The store website in Stablevoy is this shop, so the widget can show the payment page here.', 'stablevoy-for-woocommerce'));
+    }
+
+    private static function origin(string $url): string
+    {
+        $parts = wp_parse_url($url);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
+            return $url;
+        }
+        return strtolower($parts['scheme']) . '://' . strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '');
     }
 
     private function payout(CheckoutTerms $terms): string

@@ -34,7 +34,7 @@ final class Disconnect
         $this->options->clearConnection();
         if ($revokeError !== null) {
             /* translators: 1: error message from the Stablevoy API, 2: error code from the Stablevoy API */
-            return ConnectResult::failure(sprintf(__('Disconnected here, but Stablevoy could not revoke the key: %1$s (%2$s). Revoke it on the API keys tab of your store in the Stablevoy dashboard.', 'stablevoy-for-woocommerce'), ApiFailure::detail($revokeError), ApiFailure::code($revokeError)));
+            return ConnectResult::failure(sprintf(__('Disconnected here, but Stablevoy could not revoke the key: %1$s (%2$s). Disconnect the shop in the WooCommerce card on the Integrations tab of your store in the Stablevoy dashboard.', 'stablevoy-for-woocommerce'), ApiFailure::detail($revokeError), ApiFailure::code($revokeError)));
         }
         return ConnectResult::success(__('Disconnected. The key was revoked on Stablevoy and removed from this shop.', 'stablevoy-for-woocommerce'));
     }

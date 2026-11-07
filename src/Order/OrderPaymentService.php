@@ -16,6 +16,7 @@ final class OrderPaymentService
     public function __construct(
         private readonly OrderRepository $orders,
         private readonly OrderLock $lock,
+        private readonly CancellationGuard $cancellations = new CancellationGuard(),
     ) {
     }
 
@@ -96,7 +97,18 @@ final class OrderPaymentService
                 // The next payment attempt for this order gets a new invoice instead of the expired one.
                 $order->startNewInvoiceAttempt();
                 if ($order->status() === 'pending') {
-                    $order->setStatus('cancelled', __('Stablevoy: the invoice expired without payment.', 'stablevoy-for-woocommerce'));
+                    $this->cancellations->cancelQuietly($order, __('Stablevoy: the invoice expired without payment.', 'stablevoy-for-woocommerce'));
+                }
+                return;
+            case 'invoice.cancelled':
+                // Cancelled in the Stablevoy dashboard, over the API or because this shop cancelled the order.
+                $order->startNewInvoiceAttempt();
+                if ($order->isPaid()) {
+                    $order->addNote(__('Stablevoy: the invoice was cancelled after the order was paid; status unchanged.', 'stablevoy-for-woocommerce'));
+                } elseif ($order->status() === 'pending' || $order->status() === 'on-hold') {
+                    $this->cancellations->cancelQuietly($order, __('Stablevoy: the invoice was cancelled, the customer is told not to pay.', 'stablevoy-for-woocommerce'));
+                } else {
+                    $order->addNote(__('Stablevoy: the invoice was cancelled.', 'stablevoy-for-woocommerce'));
                 }
                 return;
             case 'invoice.on_hold':
