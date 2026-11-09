@@ -72,8 +72,8 @@ final class Gateway extends WC_Payment_Gateway
             'title' => ['title' => __('Title', 'stablevoy-for-woocommerce'), 'type' => 'text', 'default' => __('Pay with USDT or USDC', 'stablevoy-for-woocommerce')],
             'description' => ['title' => __('Description', 'stablevoy-for-woocommerce'), 'type' => 'textarea', 'default' => __('Pay with stablecoins on Base, Arbitrum, Optimism, Avalanche, Polygon, BNB Chain or Tron.', 'stablevoy-for-woocommerce')],
             'api_base_url' => ['title' => __('API URL', 'stablevoy-for-woocommerce'), 'type' => 'text', 'description' => __('Copy it from the WooCommerce card on the Integrations tab of your store in the Stablevoy dashboard, for example https://api.stablevoy.com', 'stablevoy-for-woocommerce'), 'default' => ''],
-            'api_key' => ['title' => __('API key', 'stablevoy-for-woocommerce'), 'type' => 'password', 'description' => __('Created in the same place and shown once. Starts with sk_live_ (or sk_test_ on testnets).', 'stablevoy-for-woocommerce'), 'default' => ''],
-            'webhook_secret' => ['title' => __('Webhook signing secret', 'stablevoy-for-woocommerce'), 'type' => 'password', 'description' => __('Shown once when the webhook URL is set in the dashboard; a new one can be made there. Starts with whsec_.', 'stablevoy-for-woocommerce'), 'default' => ''],
+            'api_key' => ['title' => __('API key', 'stablevoy-for-woocommerce'), 'type' => 'password', 'description' => __('Created in the same place and shown once. Starts with svk_live_ or, for older keys, sk_live_ (svk_test_ or sk_test_ on testnets).', 'stablevoy-for-woocommerce'), 'default' => ''],
+            'webhook_secret' => ['title' => __('Webhook signing secret', 'stablevoy-for-woocommerce'), 'type' => 'password', 'description' => __('Shown once when the webhook URL is set in the dashboard; a new one can be made there. Starts with svwhsec_ or, for older secrets, whsec_.', 'stablevoy-for-woocommerce'), 'default' => ''],
             'payment_flow' => [
                 'title' => __('How the customer pays', 'stablevoy-for-woocommerce'),
                 'type' => 'select',

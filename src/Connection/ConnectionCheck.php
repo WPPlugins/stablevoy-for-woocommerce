@@ -166,7 +166,7 @@ final class ConnectionCheck
         $status = ApiFailure::status($e);
         $code = ApiFailure::code($e);
         if ($status === 401) {
-            $kind = str_starts_with($settings->apiKey, 'sk_test_') ? __('a testnet key (sk_test_)', 'stablevoy-for-woocommerce') : __('a live key (sk_live_)', 'stablevoy-for-woocommerce');
+            $kind = preg_match('/^s(v)?k_test_/', $settings->apiKey) === 1 ? __('a testnet key (svk_test_ or sk_test_)', 'stablevoy-for-woocommerce') : __('a live key (svk_live_ or sk_live_)', 'stablevoy-for-woocommerce');
             /* translators: 1: error message from the API, 2: which kind of key is saved */
             return sprintf(__('The API rejected the key (%1$s). It is %2$s: make sure it comes from the same Stablevoy as the API URL and has not been revoked.', 'stablevoy-for-woocommerce'), $e->getMessage(), $kind);
         }

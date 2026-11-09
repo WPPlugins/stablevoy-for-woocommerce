@@ -13,12 +13,17 @@ final class Limits
         public readonly int $defaultInvoiceLifetimeMinutes,
         /** The bounds of expiresInMinutes and of a store's payment window. */
         public readonly int $minInvoiceLifetimeMinutes,
-        public readonly int $maxInvoiceLifetimeMinutes
+        public readonly int $maxInvoiceLifetimeMinutes,
+        public readonly ApiKeysPerStore $apiKeysPerStore,
+        /** Invoices awaiting payment one store may have at once; over it Invoices::create() fails with ApiException::OPEN_INVOICE_LIMIT_REACHED. */
+        public readonly int $openInvoicesPerStore,
+        /** New invoices one store may create per minute; over it the API answers 429 (RateLimitedException). */
+        public readonly int $invoicesPerMinutePerStore
     )
     {
     }
     public static function fromFields(Fields $f): self
     {
-        return new self($f->int('minInvoiceUsdCents'), $f->int('maxInvoiceUsdCents'), $f->int('defaultInvoiceLifetimeMinutes'), $f->int('minInvoiceLifetimeMinutes'), $f->int('maxInvoiceLifetimeMinutes'));
+        return new self($f->int('minInvoiceUsdCents'), $f->int('maxInvoiceUsdCents'), $f->int('defaultInvoiceLifetimeMinutes'), $f->int('minInvoiceLifetimeMinutes'), $f->int('maxInvoiceLifetimeMinutes'), ApiKeysPerStore::fromFields($f->object('apiKeysPerStore')), $f->int('openInvoicesPerStore'), $f->int('invoicesPerMinutePerStore'));
     }
 }

@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,11 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.8.0 =
+* Accepts Stablevoy's own key format: API keys starting with svk_live_ (svk_test_ on testnets) and webhook signing secrets starting with svwhsec_, each ending in a checksum. Keys and secrets starting with sk_live_, sk_test_ and whsec_ keep working.
+* A pasted key or secret with a wrong or missing character is named as such in the settings check, instead of failing later at the API.
+* Uses the Stablevoy PHP SDK 1.8.
 
 = 1.7.0 =
 * Payment widget: with "How the customer pays" set to "On this site (widget)", the customer pays in a Stablevoy window on your order page instead of leaving the shop. The default stays the Stablevoy payment page. Test connection checks that the store website in Stablevoy is this shop, which the widget needs.

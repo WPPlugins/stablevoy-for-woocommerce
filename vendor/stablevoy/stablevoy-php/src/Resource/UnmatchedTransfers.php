@@ -1,0 +1,29 @@
+<?php
+
+declare (strict_types=1);
+namespace StablevoyWooVendor\Stablevoy\Resource;
+
+use StablevoyWooVendor\Stablevoy\Exception\UnexpectedResponseException;
+use StablevoyWooVendor\Stablevoy\Http\Transport;
+use StablevoyWooVendor\Stablevoy\Model\Fields;
+use StablevoyWooVendor\Stablevoy\Model\UnmatchedTransfer;
+/** Transfers to the payout wallet that matched no invoice, on the networks of the key's store. Read only. */
+final class UnmatchedTransfers
+{
+    public function __construct(private readonly Transport $transport)
+    {
+    }
+    /**
+     * Newest first, at most 100. The API allows 30 calls a minute per store.
+     *
+     * @return list<UnmatchedTransfer>
+     */
+    public function list(): array
+    {
+        $data = $this->transport->get('/v1/unmatched-transfers');
+        if (!array_is_list($data)) {
+            throw new UnexpectedResponseException('unmatchedTransfers is not a list');
+        }
+        return array_map(static fn(mixed $item, int $i): UnmatchedTransfer => UnmatchedTransfer::fromFields(Fields::of($item, "unmatchedTransfers[{$i}]")), $data, array_keys($data));
+    }
+}

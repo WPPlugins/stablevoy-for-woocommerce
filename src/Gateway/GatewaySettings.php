@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Gateway;
 
+use StablevoyWooVendor\Stablevoy\Key\KeyCheck;
+use StablevoyWooVendor\Stablevoy\Key\KeyFormat;
+
 /** The gateway's saved options, read in one place. Empty means "not configured", never a default. */
 final class GatewaySettings
 {
@@ -23,11 +26,14 @@ final class GatewaySettings
         if ($this->apiBaseUrl === '' || !str_starts_with($this->apiBaseUrl, 'https://')) {
             $missing[] = __('API URL (https)', 'stablevoy-for-woocommerce');
         }
-        if (preg_match('/^sk_(live|test)_/', $this->apiKey) !== 1) {
-            $missing[] = __('API key', 'stablevoy-for-woocommerce');
+        // Both key formats (svk_ with a checksum, and the older sk_); a checksummed key with a wrong or missing character is named as such.
+        $key = KeyFormat::checkApiKey($this->apiKey);
+        if ($key !== KeyCheck::Ok) {
+            $missing[] = $key === KeyCheck::Mistyped ? __('API key (a character is wrong or missing: copy it again)', 'stablevoy-for-woocommerce') : __('API key', 'stablevoy-for-woocommerce');
         }
-        if (!str_starts_with($this->webhookSecret, 'whsec_')) {
-            $missing[] = __('Webhook signing secret', 'stablevoy-for-woocommerce');
+        $secret = KeyFormat::checkWebhookSecret($this->webhookSecret);
+        if ($secret !== KeyCheck::Ok) {
+            $missing[] = $secret === KeyCheck::Mistyped ? __('Webhook signing secret (a character is wrong or missing: copy it again)', 'stablevoy-for-woocommerce') : __('Webhook signing secret', 'stablevoy-for-woocommerce');
         }
         return $missing;
     }

@@ -4,12 +4,12 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit7a2820f300ade82a9c8af88b45aba0e5
+class ComposerStaticInit299abc9685b69123cab78a6752a50f59
 {
     public static $classMap = array (
-        'ComposerAutoloaderInit7a2820f300ade82a9c8af88b45aba0e5' => __DIR__ . '/..' . '/composer/autoload_real.php',
+        'ComposerAutoloaderInit299abc9685b69123cab78a6752a50f59' => __DIR__ . '/..' . '/composer/autoload_real.php',
         'Composer\\Autoload\\ClassLoader' => __DIR__ . '/..' . '/composer/ClassLoader.php',
-        'Composer\\Autoload\\ComposerStaticInit7a2820f300ade82a9c8af88b45aba0e5' => __DIR__ . '/..' . '/composer/autoload_static.php',
+        'Composer\\Autoload\\ComposerStaticInit299abc9685b69123cab78a6752a50f59' => __DIR__ . '/..' . '/composer/autoload_static.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => __DIR__ . '/..' . '/php-http/discovery/src/ClassDiscovery.php',
         'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => __DIR__ . '/..' . '/php-http/discovery/src/Composer/Plugin.php',
@@ -88,6 +88,9 @@ class ComposerStaticInit7a2820f300ade82a9c8af88b45aba0e5
         'StablevoyWooVendor\\Stablevoy\\Http\\SystemSleeper' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/SystemSleeper.php',
         'StablevoyWooVendor\\Stablevoy\\Http\\Transport' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/Transport.php',
         'StablevoyWooVendor\\Stablevoy\\Http\\TransportFactory' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Http/TransportFactory.php',
+        'StablevoyWooVendor\\Stablevoy\\Key\\KeyCheck' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Key/KeyCheck.php',
+        'StablevoyWooVendor\\Stablevoy\\Key\\KeyFormat' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Key/KeyFormat.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\ApiKeysPerStore' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/ApiKeysPerStore.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\ConnectedStore' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/ConnectedStore.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\CreateInvoice' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CreateInvoice.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\CreatedInvoice' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CreatedInvoice.php',
@@ -98,16 +101,21 @@ class ComposerStaticInit7a2820f300ade82a9c8af88b45aba0e5
         'StablevoyWooVendor\\Stablevoy\\Model\\InvoicePage' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoicePage.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceSource' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoiceSource.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceStatus' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoiceStatus.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceSummary' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoiceSummary.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\Limits' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/Limits.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\Network' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/Network.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\NetworkTotal' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/NetworkTotal.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\Payment' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/Payment.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\PayoutAddresses' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/PayoutAddresses.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\Pricing' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/Pricing.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\Store' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/Store.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\SummaryPeriod' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/SummaryPeriod.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\Token' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/Token.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\UnmatchedTransfer' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/UnmatchedTransfer.php',
         'StablevoyWooVendor\\Stablevoy\\Resource\\Invoices' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Resource/Invoices.php',
         'StablevoyWooVendor\\Stablevoy\\Resource\\Platform' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Resource/Platform.php',
         'StablevoyWooVendor\\Stablevoy\\Resource\\Stores' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Resource/Stores.php',
+        'StablevoyWooVendor\\Stablevoy\\Resource\\UnmatchedTransfers' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Resource/UnmatchedTransfers.php',
         'StablevoyWooVendor\\Stablevoy\\Time\\Clock' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Time/Clock.php',
         'StablevoyWooVendor\\Stablevoy\\Time\\SystemClock' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Time/SystemClock.php',
         'StablevoyWooVendor\\Stablevoy\\Webhook\\Verifier' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Webhook/Verifier.php',
@@ -162,7 +170,7 @@ class ComposerStaticInit7a2820f300ade82a9c8af88b45aba0e5
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit7a2820f300ade82a9c8af88b45aba0e5::$classMap;
+            $loader->classMap = ComposerStaticInit299abc9685b69123cab78a6752a50f59::$classMap;
 
         }, null, ClassLoader::class);
     }
