@@ -94,9 +94,9 @@
             ),
         ),
         'stablevoy/stablevoy-php' => array(
-            'pretty_version' => 'v1.8.0',
-            'version' => '1.8.0.0',
-            'reference' => 'c4e35ebd753ebfb35621d39b18e030704293e8da',
+            'pretty_version' => 'v1.9.0',
+            'version' => '1.9.0.0',
+            'reference' => 'a778f4986561bf28959632f662326d57932feba6',
             'type' => 'library',
             'install_path' => __DIR__ . '/../stablevoy/stablevoy-php',
             'aliases' => array(),

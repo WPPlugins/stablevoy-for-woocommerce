@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Stablevoy\WooCommerce\Connection;
 
 use StablevoyWooVendor\Stablevoy\Exception\StablevoyException;
+use StablevoyWooVendor\Stablevoy\Model\Network;
+use StablevoyWooVendor\Stablevoy\Model\PayoutSources;
 use Stablevoy\WooCommerce\Api\ApiFailure;
 use Stablevoy\WooCommerce\Api\CheckoutTerms;
 use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
@@ -64,6 +66,7 @@ final class ConnectionCheck
             $store = $client->stores()->current();
             $limits = CheckoutTerms::read($client);
             $platform = $client->platform()->limits();
+            $families = self::families($store->enabledNetworks, $client->platform()->networks());
         } catch (StablevoyException $e) {
             return [new CheckLine($connection, false, $this->explain($e, $settings))];
         }
@@ -94,7 +97,7 @@ final class ConnectionCheck
             new CheckLine(
                 __('Payout address', 'stablevoy-for-woocommerce'),
                 $limits->canAcceptPayments() && !$limits->evmPayoutNeedsReview,
-                $this->payout($limits),
+                $this->payout($limits, $store->payoutSources, $families),
                 // Payments work, but some networks are not offered: a warning, never a plain check mark.
                 $limits->networksWithoutPayout !== [],
             ),
@@ -142,23 +145,43 @@ final class ConnectionCheck
         return strtolower($parts['scheme']) . '://' . strtolower($parts['host']) . (isset($parts['port']) ? ':' . $parts['port'] : '');
     }
 
-    private function payout(CheckoutTerms $terms): string
+    /** @param list<string> $families the payout families of the store's networks */
+    private function payout(CheckoutTerms $terms, PayoutSources $sources, array $families): string
     {
         if ($terms->blockedOnlyByEvmReview()) {
-            return __('Your EVM payout address is not confirmed in the Stablevoy dashboard (or it changed since you confirmed it), so every invoice is refused and the payment method is hidden. Review it on the dashboard.', 'stablevoy-for-woocommerce');
+            return __('The EVM payout address of this store is not confirmed in the Stablevoy dashboard (or it changed since you confirmed it), so every invoice is refused and the payment method is hidden. Review it on the dashboard.', 'stablevoy-for-woocommerce');
         }
         if ($terms->evmPayoutNeedsReview && $terms->canAcceptPayments()) {
             /* translators: %s: comma-separated network keys */
-            return sprintf(__('Your EVM payout address is not confirmed in the Stablevoy dashboard (or it changed since you confirmed it). Buyers are not offered %s until you review it there.', 'stablevoy-for-woocommerce'), implode(', ', $terms->evmNetworksBlocked));
+            return sprintf(__('The EVM payout address of this store is not confirmed in the Stablevoy dashboard (or it changed since you confirmed it). Buyers are not offered %s until you review it there.', 'stablevoy-for-woocommerce'), implode(', ', $terms->evmNetworksBlocked));
         }
         if (!$terms->canAcceptPayments()) {
-            return __('No payout address is set in the Stablevoy dashboard for any network of the store, so every invoice is refused and the payment method is hidden. Set it on the dashboard.', 'stablevoy-for-woocommerce');
+            return __('No payout address is set in Stablevoy for any network of the store, so every invoice is refused and the payment method is hidden. Set one on the dashboard for your account, or for this store in its Settings.', 'stablevoy-for-woocommerce');
         }
         if ($terms->networksWithoutPayout !== []) {
             /* translators: %s: comma-separated network names */
-            return sprintf(__('No payout address for: %s. Buyers are not offered these networks; set the address on the Stablevoy dashboard or turn them off.', 'stablevoy-for-woocommerce'), implode(', ', $terms->networksWithoutPayout));
+            return sprintf(__('No payout address for: %s. Buyers are not offered these networks; set the address in Stablevoy (for your account, or for this store in its Settings) or turn them off.', 'stablevoy-for-woocommerce'), implode(', ', $terms->networksWithoutPayout));
         }
-        return __('Every network of the store pays out to your wallet.', 'stablevoy-for-woocommerce');
+        return __('Every network of the store has a payout address.', 'stablevoy-for-woocommerce') . ' ' . PayoutSourceText::describe($sources, $families);
+    }
+
+    /**
+     * The payout families ('evm', 'tron') of the store's enabled networks, from the network list of the API.
+     *
+     * @param list<string> $enabled
+     * @param list<Network> $networks
+     * @return list<string>
+     */
+    private static function families(array $enabled, array $networks): array
+    {
+        $families = [];
+        foreach ($networks as $network) {
+            if (in_array($network->key, $enabled, true)) {
+                $families[$network->family] = $network->family;
+            }
+        }
+        ksort($families);
+        return array_values($families);
     }
 
     private function explain(StablevoyException $e, GatewaySettings $settings): string

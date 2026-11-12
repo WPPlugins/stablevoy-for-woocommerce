@@ -6,9 +6,9 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname(dirname($vendorDir));
 
 return array(
-    'ComposerAutoloaderInit299abc9685b69123cab78a6752a50f59' => $vendorDir . '/composer/autoload_real.php',
+    'ComposerAutoloaderInit0207b6c9dfdeca399d1a4f59ca30281e' => $vendorDir . '/composer/autoload_real.php',
     'Composer\\Autoload\\ClassLoader' => $vendorDir . '/composer/ClassLoader.php',
-    'Composer\\Autoload\\ComposerStaticInit299abc9685b69123cab78a6752a50f59' => $vendorDir . '/composer/autoload_static.php',
+    'Composer\\Autoload\\ComposerStaticInit0207b6c9dfdeca399d1a4f59ca30281e' => $vendorDir . '/composer/autoload_static.php',
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => $vendorDir . '/php-http/discovery/src/ClassDiscovery.php',
     'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => $vendorDir . '/php-http/discovery/src/Composer/Plugin.php',
@@ -106,6 +106,7 @@ return array(
     'StablevoyWooVendor\\Stablevoy\\Model\\NetworkTotal' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/NetworkTotal.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\Payment' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Payment.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\PayoutAddresses' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/PayoutAddresses.php',
+    'StablevoyWooVendor\\Stablevoy\\Model\\PayoutSources' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/PayoutSources.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\Pricing' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Pricing.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\Store' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Store.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\SummaryPeriod' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/SummaryPeriod.php',
@@ -138,6 +139,7 @@ return array(
     'Stablevoy\\WooCommerce\\Connection\\ConnectionCheck' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/ConnectionCheck.php',
     'Stablevoy\\WooCommerce\\Connection\\Disconnect' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/Disconnect.php',
     'Stablevoy\\WooCommerce\\Connection\\GatewayOptions' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/GatewayOptions.php',
+    'Stablevoy\\WooCommerce\\Connection\\PayoutSourceText' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/PayoutSourceText.php',
     'Stablevoy\\WooCommerce\\Connection\\PendingConnect' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/PendingConnect.php',
     'Stablevoy\\WooCommerce\\Connection\\Pkce' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/Pkce.php',
     'Stablevoy\\WooCommerce\\Connection\\SettingsScreen' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/SettingsScreen.php',
