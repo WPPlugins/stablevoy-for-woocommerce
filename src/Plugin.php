@@ -33,6 +33,11 @@ use Stablevoy\WooCommerce\Order\OrderPaymentService;
 use Stablevoy\WooCommerce\Order\WcOrderRepository;
 use Stablevoy\WooCommerce\Order\WpOptionOrderLock;
 use Stablevoy\WooCommerce\Webhook\WebhookController;
+use Stablevoy\WooCommerce\Webhook\KeyLeakHandler;
+use Stablevoy\WooCommerce\Webhook\WpOptionKeyLeakStore;
+use Stablevoy\WooCommerce\Support\WcPluginLog;
+use Stablevoy\WooCommerce\Connection\AdminAlerts;
+use Stablevoy\WooCommerce\Gateway\GatewaySettings;
 use Stablevoy\WooCommerce\Gateway\CheckoutTermsCache;
 use Stablevoy\WooCommerce\Gateway\PayPage;
 use Stablevoy\WooCommerce\Order\CancellationGuard;
@@ -104,6 +109,7 @@ final class Plugin
         add_action('woocommerce_order_status_cancelled', [$this, 'onOrderCancelled'], 10, 2);
         $this->payPage()->register();
         add_action('admin_notices', [$this, 'configurationNotice']);
+        add_action('admin_notices', [$this, 'alertsNotice']);
         add_action('admin_enqueue_scripts', [$this, 'adminAssets']);
         (new ConnectionAjax($this->connectionCheck(), fn () => $this->gateway()->settings()))->register();
         $this->connectController()->register();
@@ -170,6 +176,28 @@ final class Plugin
         if ($terms !== null && $terms->networksWithoutPayout !== []) {
             /* translators: %s: comma-separated network names */
             echo '<div class="notice notice-warning"><p>' . esc_html(sprintf(__('Stablevoy: no payout address for %s, so buyers are not offered these networks. Set the address in the Stablevoy dashboard or turn the networks off for the store.', 'stablevoy-for-woocommerce'), implode(', ', $terms->networksWithoutPayout))) . '</p></div>';
+        }
+    }
+
+    /**
+     * Key leaks and the webhook endpoint state (spec SPEC-plugins-leaks-webhook-health 3.2, 3.3), on the plugin's screens,
+     * for shop managers, also while the gateway is switched off (a revoked key is why it may have been switched off).
+     */
+    public function alertsNotice(): void
+    {
+        if (!$this->onAdminScreen(self::PLUGINS_SCREEN, self::WOOCOMMERCE_SETTINGS_SCREEN) || !current_user_can('manage_woocommerce')) {
+            return;
+        }
+        $settings = $this->gateway()->settings();
+        $terms = $settings->missing() === [] ? $this->gateway()->checkoutTerms() : null;
+        $alerts = new AdminAlerts(new WpOptionKeyLeakStore(), static fn (\DateTimeImmutable $at): string => (string) wp_date(get_option('date_format') . ' ' . get_option('time_format'), $at->getTimestamp()), SettingsScreen::DASHBOARD_URL);
+        foreach ($alerts->for($settings, $terms) as $alert) {
+            $class = $alert->level === 'error' ? 'notice-error' : 'notice-warning';
+            if ($alert->linkUrl === null) {
+                printf('<div class="notice %s"><p>%s</p></div>', esc_attr($class), esc_html($alert->text));
+                continue;
+            }
+            printf('<div class="notice %s"><p>%s <a href="%s" target="_blank" rel="noreferrer">%s</a></p></div>', esc_attr($class), esc_html($alert->text), esc_url($alert->linkUrl), esc_html((string) $alert->linkText));
         }
     }
 
@@ -265,6 +293,7 @@ final class Plugin
             $secret === '' ? null : new Verifier($secret, self::WEBHOOK_TOLERANCE_SECONDS),
             new OrderPaymentService(new WcOrderRepository($this->money), new WpOptionOrderLock(self::ORDER_LOCK_SECONDS), $this->cancellations),
             new CheckoutTermsCache(),
+            new KeyLeakHandler(new WpOptionKeyLeakStore(), fn (): GatewaySettings => $this->gateway()->settings(), new WcPluginLog()),
         );
     }
 }

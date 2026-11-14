@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,11 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.10.0 =
+* When GitHub finds this shop's Stablevoy API key or webhook signing secret in public code, the plugin now accepts the Stablevoy notice about it, logs it and shows what to do in the admin until the key or secret is replaced. Before, it refused these notices, and their retries could count against the webhook endpoint.
+* The admin shows when webhook deliveries to this shop are failing, with the time they will be paused, and when they are paused, so paid orders do not stay unconfirmed unnoticed.
+* Stablevoy PHP SDK 1.10.0.
 
 = 1.9.0 =
 * A store can now pay out to its own address instead of the one of your Stablevoy account. Test connection says which address each network family of the store uses, and the payout messages point to both places where an address can be set.

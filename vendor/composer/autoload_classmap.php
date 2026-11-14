@@ -6,9 +6,9 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname(dirname($vendorDir));
 
 return array(
-    'ComposerAutoloaderInit0207b6c9dfdeca399d1a4f59ca30281e' => $vendorDir . '/composer/autoload_real.php',
+    'ComposerAutoloaderInit1f40886240c227c4c65232313def5ace' => $vendorDir . '/composer/autoload_real.php',
     'Composer\\Autoload\\ClassLoader' => $vendorDir . '/composer/ClassLoader.php',
-    'Composer\\Autoload\\ComposerStaticInit0207b6c9dfdeca399d1a4f59ca30281e' => $vendorDir . '/composer/autoload_static.php',
+    'Composer\\Autoload\\ComposerStaticInit1f40886240c227c4c65232313def5ace' => $vendorDir . '/composer/autoload_static.php',
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => $vendorDir . '/php-http/discovery/src/ClassDiscovery.php',
     'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => $vendorDir . '/php-http/discovery/src/Composer/Plugin.php',
@@ -112,6 +112,7 @@ return array(
     'StablevoyWooVendor\\Stablevoy\\Model\\SummaryPeriod' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/SummaryPeriod.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\Token' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/Token.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\UnmatchedTransfer' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/UnmatchedTransfer.php',
+    'StablevoyWooVendor\\Stablevoy\\Model\\WebhookHealth' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/WebhookHealth.php',
     'StablevoyWooVendor\\Stablevoy\\Resource\\Invoices' => $vendorDir . '/stablevoy/stablevoy-php/src/Resource/Invoices.php',
     'StablevoyWooVendor\\Stablevoy\\Resource\\Platform' => $vendorDir . '/stablevoy/stablevoy-php/src/Resource/Platform.php',
     'StablevoyWooVendor\\Stablevoy\\Resource\\Stores' => $vendorDir . '/stablevoy/stablevoy-php/src/Resource/Stores.php',
@@ -125,6 +126,8 @@ return array(
     'Stablevoy\\WooCommerce\\Api\\StablevoyClientFactory' => $baseDir . '/stablevoy-for-woocommerce/src/Api/StablevoyClientFactory.php',
     'Stablevoy\\WooCommerce\\Api\\WpHttpClient' => $baseDir . '/stablevoy-for-woocommerce/src/Api/WpHttpClient.php',
     'Stablevoy\\WooCommerce\\Api\\WpHttpException' => $baseDir . '/stablevoy-for-woocommerce/src/Api/WpHttpException.php',
+    'Stablevoy\\WooCommerce\\Connection\\AdminAlert' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/AdminAlert.php',
+    'Stablevoy\\WooCommerce\\Connection\\AdminAlerts' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/AdminAlerts.php',
     'Stablevoy\\WooCommerce\\Connection\\CheckLine' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/CheckLine.php',
     'Stablevoy\\WooCommerce\\Connection\\ConnectActions' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/ConnectActions.php',
     'Stablevoy\\WooCommerce\\Connection\\ConnectCallback' => $baseDir . '/stablevoy-for-woocommerce/src/Connection/ConnectCallback.php',
@@ -164,6 +167,12 @@ return array(
     'Stablevoy\\WooCommerce\\Order\\WebhookOutcome' => $baseDir . '/stablevoy-for-woocommerce/src/Order/WebhookOutcome.php',
     'Stablevoy\\WooCommerce\\Order\\WpOptionOrderLock' => $baseDir . '/stablevoy-for-woocommerce/src/Order/WpOptionOrderLock.php',
     'Stablevoy\\WooCommerce\\Plugin' => $baseDir . '/stablevoy-for-woocommerce/src/Plugin.php',
+    'Stablevoy\\WooCommerce\\Support\\PluginLog' => $baseDir . '/stablevoy-for-woocommerce/src/Support/PluginLog.php',
+    'Stablevoy\\WooCommerce\\Support\\WcPluginLog' => $baseDir . '/stablevoy-for-woocommerce/src/Support/WcPluginLog.php',
+    'Stablevoy\\WooCommerce\\Webhook\\KeyLeak' => $baseDir . '/stablevoy-for-woocommerce/src/Webhook/KeyLeak.php',
+    'Stablevoy\\WooCommerce\\Webhook\\KeyLeakHandler' => $baseDir . '/stablevoy-for-woocommerce/src/Webhook/KeyLeakHandler.php',
+    'Stablevoy\\WooCommerce\\Webhook\\KeyLeakStore' => $baseDir . '/stablevoy-for-woocommerce/src/Webhook/KeyLeakStore.php',
     'Stablevoy\\WooCommerce\\Webhook\\WebhookController' => $baseDir . '/stablevoy-for-woocommerce/src/Webhook/WebhookController.php',
     'Stablevoy\\WooCommerce\\Webhook\\WebhookEvent' => $baseDir . '/stablevoy-for-woocommerce/src/Webhook/WebhookEvent.php',
+    'Stablevoy\\WooCommerce\\Webhook\\WpOptionKeyLeakStore' => $baseDir . '/stablevoy-for-woocommerce/src/Webhook/WpOptionKeyLeakStore.php',
 );

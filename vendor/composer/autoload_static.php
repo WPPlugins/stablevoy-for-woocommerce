@@ -4,12 +4,12 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit0207b6c9dfdeca399d1a4f59ca30281e
+class ComposerStaticInit1f40886240c227c4c65232313def5ace
 {
     public static $classMap = array (
-        'ComposerAutoloaderInit0207b6c9dfdeca399d1a4f59ca30281e' => __DIR__ . '/..' . '/composer/autoload_real.php',
+        'ComposerAutoloaderInit1f40886240c227c4c65232313def5ace' => __DIR__ . '/..' . '/composer/autoload_real.php',
         'Composer\\Autoload\\ClassLoader' => __DIR__ . '/..' . '/composer/ClassLoader.php',
-        'Composer\\Autoload\\ComposerStaticInit0207b6c9dfdeca399d1a4f59ca30281e' => __DIR__ . '/..' . '/composer/autoload_static.php',
+        'Composer\\Autoload\\ComposerStaticInit1f40886240c227c4c65232313def5ace' => __DIR__ . '/..' . '/composer/autoload_static.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => __DIR__ . '/..' . '/php-http/discovery/src/ClassDiscovery.php',
         'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => __DIR__ . '/..' . '/php-http/discovery/src/Composer/Plugin.php',
@@ -113,6 +113,7 @@ class ComposerStaticInit0207b6c9dfdeca399d1a4f59ca30281e
         'StablevoyWooVendor\\Stablevoy\\Model\\SummaryPeriod' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/SummaryPeriod.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\Token' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/Token.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\UnmatchedTransfer' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/UnmatchedTransfer.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\WebhookHealth' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/WebhookHealth.php',
         'StablevoyWooVendor\\Stablevoy\\Resource\\Invoices' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Resource/Invoices.php',
         'StablevoyWooVendor\\Stablevoy\\Resource\\Platform' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Resource/Platform.php',
         'StablevoyWooVendor\\Stablevoy\\Resource\\Stores' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Resource/Stores.php',
@@ -126,6 +127,8 @@ class ComposerStaticInit0207b6c9dfdeca399d1a4f59ca30281e
         'Stablevoy\\WooCommerce\\Api\\StablevoyClientFactory' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/StablevoyClientFactory.php',
         'Stablevoy\\WooCommerce\\Api\\WpHttpClient' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/WpHttpClient.php',
         'Stablevoy\\WooCommerce\\Api\\WpHttpException' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Api/WpHttpException.php',
+        'Stablevoy\\WooCommerce\\Connection\\AdminAlert' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Connection/AdminAlert.php',
+        'Stablevoy\\WooCommerce\\Connection\\AdminAlerts' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Connection/AdminAlerts.php',
         'Stablevoy\\WooCommerce\\Connection\\CheckLine' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Connection/CheckLine.php',
         'Stablevoy\\WooCommerce\\Connection\\ConnectActions' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Connection/ConnectActions.php',
         'Stablevoy\\WooCommerce\\Connection\\ConnectCallback' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Connection/ConnectCallback.php',
@@ -165,14 +168,20 @@ class ComposerStaticInit0207b6c9dfdeca399d1a4f59ca30281e
         'Stablevoy\\WooCommerce\\Order\\WebhookOutcome' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Order/WebhookOutcome.php',
         'Stablevoy\\WooCommerce\\Order\\WpOptionOrderLock' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Order/WpOptionOrderLock.php',
         'Stablevoy\\WooCommerce\\Plugin' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Plugin.php',
+        'Stablevoy\\WooCommerce\\Support\\PluginLog' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Support/PluginLog.php',
+        'Stablevoy\\WooCommerce\\Support\\WcPluginLog' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Support/WcPluginLog.php',
+        'Stablevoy\\WooCommerce\\Webhook\\KeyLeak' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Webhook/KeyLeak.php',
+        'Stablevoy\\WooCommerce\\Webhook\\KeyLeakHandler' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Webhook/KeyLeakHandler.php',
+        'Stablevoy\\WooCommerce\\Webhook\\KeyLeakStore' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Webhook/KeyLeakStore.php',
         'Stablevoy\\WooCommerce\\Webhook\\WebhookController' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Webhook/WebhookController.php',
         'Stablevoy\\WooCommerce\\Webhook\\WebhookEvent' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Webhook/WebhookEvent.php',
+        'Stablevoy\\WooCommerce\\Webhook\\WpOptionKeyLeakStore' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Webhook/WpOptionKeyLeakStore.php',
     );
 
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit0207b6c9dfdeca399d1a4f59ca30281e::$classMap;
+            $loader->classMap = ComposerStaticInit1f40886240c227c4c65232313def5ace::$classMap;
 
         }, null, ClassLoader::class);
     }

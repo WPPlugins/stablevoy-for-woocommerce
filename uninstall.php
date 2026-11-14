@@ -1,7 +1,7 @@
 <?php
 /**
  * Removes everything the plugin stored when it is deleted: the gateway settings (including the API key and the
- * webhook signing secret), the cached limits and any webhook locks left behind. Orders keep their Stablevoy notes
+ * webhook signing secret), the cached limits, the recorded key leak notice and any webhook locks left behind. Orders keep their Stablevoy notes
  * and metadata, which belong to the order history.
  */
 
@@ -14,6 +14,8 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
 delete_option('woocommerce_stablevoy_settings');
 delete_transient('stablevoy_limits');
 delete_transient('stablevoy_checkout_terms');
+delete_transient('stablevoy_checkout_terms_v2');
+delete_option('stablevoy_key_leak');
 delete_transient('stablevoy_limits_failed');
 
 global $wpdb;

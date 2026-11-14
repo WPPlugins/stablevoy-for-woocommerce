@@ -26,6 +26,11 @@ final class CheckoutTerms
         public readonly array $networksWithoutPayout,
         public readonly bool $evmPayoutNeedsReview,
         public readonly array $evmNetworksBlocked,
+        /** State of the webhook endpoint: 'active', 'failing' or 'paused' (WebhookHealth), null without a webhook URL. */
+        public readonly ?string $webhookStatus = null,
+        public readonly int $webhookFailedAttempts = 0,
+        /** While failing: when it is paused if it keeps failing. */
+        public readonly ?\DateTimeImmutable $webhookPausesAt = null,
     ) {
     }
 
@@ -44,6 +49,9 @@ final class CheckoutTerms
             $store->networksWithoutPayout,
             $store->evmPayoutNeedsReview(),
             $store->evmNetworksBlocked,
+            $store->webhookHealth?->status,
+            $store->webhookHealth?->failedAttempts ?? 0,
+            $store->webhookHealth?->pausesAt,
         );
     }
 

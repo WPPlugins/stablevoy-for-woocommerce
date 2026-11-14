@@ -19,6 +19,7 @@ final class WebhookController
         private readonly ?Verifier $verifier,
         private readonly OrderPaymentService $payments,
         private readonly CheckoutTermsCache $terms,
+        private readonly KeyLeakHandler $leaks,
     ) {
     }
 
@@ -51,6 +52,11 @@ final class WebhookController
             // The EVM payout status of the store changed: the next checkout and admin page read it fresh.
             $this->terms->clear();
             return new WP_REST_Response(['result' => 'store terms refreshed'], 200);
+        }
+        if (in_array($event->type, KeyLeakHandler::TYPES, true)) {
+            // Carries no order: answered here, never as a failed order event (spec SPEC-plugins-leaks-webhook-health 3.1).
+            $leak = $this->leaks->handle($event);
+            return new WP_REST_Response(['result' => $leak->message], $leak->status);
         }
         $outcome = $this->payments->handle(WebhookEvent::fromSdk($event));
         return new WP_REST_Response(['result' => $outcome->message], $outcome->status);
