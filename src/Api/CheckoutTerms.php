@@ -31,6 +31,8 @@ final class CheckoutTerms
         public readonly int $webhookFailedAttempts = 0,
         /** While failing: when it is paused if it keeps failing. */
         public readonly ?\DateTimeImmutable $webhookPausesAt = null,
+        /** @var array<string, ShopCurrency> The currencies an invoice of the store can be priced in, by ISO code. */
+        public readonly array $currencies = [],
     ) {
     }
 
@@ -52,7 +54,29 @@ final class CheckoutTerms
             $store->webhookHealth?->status,
             $store->webhookHealth?->failedAttempts ?? 0,
             $store->webhookHealth?->pausesAt,
+            self::currencies($client, $store->id),
         );
+    }
+
+    /**
+     * @return array<string, ShopCurrency>
+     * @throws StablevoyException
+     */
+    private static function currencies(Client $client, string $storeId): array
+    {
+        $byCode = [];
+        foreach ($client->currencies()->forStore($storeId) as $currency) {
+            $byCode[$currency->code] = ShopCurrency::fromSdk($currency);
+        }
+        if ($byCode === []) {
+            throw new UnexpectedResponseException('The API returned no currencies');
+        }
+        return $byCode;
+    }
+
+    public function currency(string $code): ?ShopCurrency
+    {
+        return $this->currencies[$code] ?? null;
     }
 
     /**

@@ -15,8 +15,11 @@ use Stablevoy\WooCommerce\Connection\ConnectPanel;
 use Stablevoy\WooCommerce\Connection\ConnectionCheck;
 use Stablevoy\WooCommerce\Connection\SettingsScreen;
 use Stablevoy\WooCommerce\Guard\CurrencyGuard;
+use Stablevoy\WooCommerce\Guard\CurrencyVerdict;
 use Stablevoy\WooCommerce\Guard\MoneyConverter;
 use Stablevoy\WooCommerce\Order\OrderRepository;
+use Stablevoy\WooCommerce\Order\PayableOrder;
+use Stablevoy\WooCommerce\Order\PriceLine;
 use WC_Payment_Gateway;
 
 /**
@@ -28,7 +31,8 @@ final class Gateway extends WC_Payment_Gateway
     public const ID = 'stablevoy';
     /** Renamed in 1.6.0: CheckoutTerms gained fields, and a terms object cached by an older version must not be read. */
     /** v2 since 1.10.0: CheckoutTerms gained the webhook state, so an object cached by 1.9.x is never read back. */
-    public const LIMITS_TRANSIENT = 'stablevoy_checkout_terms_v2';
+    /** v3 since 1.11.0: CheckoutTerms gained the store currencies. */
+    public const LIMITS_TRANSIENT = 'stablevoy_checkout_terms_v3';
     /** Set for a minute after a failed limits lookup, so an unreachable API does not slow every checkout page. */
     public const LIMITS_FAILED_TRANSIENT = 'stablevoy_limits_failed';
     private const SECRET_FIELDS = ['api_key', 'webhook_secret'];
@@ -49,6 +53,7 @@ final class Gateway extends WC_Payment_Gateway
         private readonly SettingsScreen $screen,
         private readonly ConnectPanel $connectPanel,
         private readonly ConnectActions $connectActions,
+        private readonly PriceLine $priceLine,
     ) {
         $this->id = self::ID;
         $this->method_title = __('Stablevoy (USDT / USDC)', 'stablevoy-for-woocommerce');
@@ -60,6 +65,7 @@ final class Gateway extends WC_Payment_Gateway
         $this->title = (string) $this->get_option('title');
         $this->description = (string) $this->get_option('description');
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, [$this, 'process_admin_options']);
+        add_action('woocommerce_thankyou_' . $this->id, [$this, 'thankYou']);
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, static function (): void {
             delete_transient(self::LIMITS_TRANSIENT);
             delete_transient(self::LIMITS_FAILED_TRANSIENT);
@@ -128,7 +134,7 @@ final class Gateway extends WC_Payment_Gateway
             $this->connectPanel->render(
                 $connected,
                 $storeName === '' ? null : $storeName,
-                $connected && $this->enabled !== 'yes' && $this->currency->allows(get_woocommerce_currency()),
+                $connected && $this->enabled !== 'yes' && $this->currencyVerdict()->ok,
                 $this->connectActions->url(ConnectActions::START),
                 $this->connectActions->url(ConnectActions::DISCONNECT),
                 $this->connectActions->url(ConnectActions::ENABLE),
@@ -138,7 +144,7 @@ final class Gateway extends WC_Payment_Gateway
         echo wp_kses(
             $this->screen->render(
                 rest_url('stablevoy/v1/webhook'),
-                $this->connection->local($settings, get_woocommerce_currency()),
+                $this->connection->local($settings, $this->currencyVerdict()),
                 wp_create_nonce(ConnectionAjax::ACTION),
             ),
             SettingsScreen::ALLOWED_HTML,
@@ -158,7 +164,11 @@ final class Gateway extends WC_Payment_Gateway
 
     public function is_available(): bool
     {
-        if (!parent::is_available() || $this->settings()->missing() !== [] || !$this->currency->allows(get_woocommerce_currency())) {
+        if (!parent::is_available() || $this->settings()->missing() !== []) {
+            return false;
+        }
+        $verdict = $this->currencyVerdict();
+        if (!$verdict->ok) {
             return false;
         }
         $total = WC()->cart?->get_total('edit');
@@ -166,7 +176,23 @@ final class Gateway extends WC_Payment_Gateway
             return true;
         }
         $terms = $this->checkoutTerms();
-        return $terms !== null && $terms->allows($this->money->toCents((string) $total));
+        if ($terms === null) {
+            return false;
+        }
+        // Another currency is shown against the range at the rate in use now; the API converts the real price at creation.
+        $cents = $verdict->currency === null
+            ? $this->money->toCents((string) $total)
+            : $verdict->currency->estimateUsdCents($this->money->toMinor((string) $total, $verdict->currency->exponent));
+        return $cents !== null && $terms->allows($cents);
+    }
+
+    /** Whether the shop currency can be invoiced now (spec SPEC-multicurrency 3.7); the reason is shown in the admin. */
+    public function currencyVerdict(): CurrencyVerdict
+    {
+        $currency = get_woocommerce_currency();
+        // USD needs no API answer, so a USD shop's settings screen still makes no request.
+        $terms = $currency !== CurrencyGuard::USD && $this->settings()->missing() === [] ? $this->checkoutTerms() : null;
+        return $this->currency->verdict($currency, wc_get_price_decimals(), $terms);
     }
 
     /** @return array{result: string, redirect?: string} */
@@ -178,11 +204,18 @@ final class Gateway extends WC_Payment_Gateway
             wc_add_notice(__('Order not found.', 'stablevoy-for-woocommerce'), 'error');
             return ['result' => 'failure'];
         }
+        $price = $this->price($order);
+        if (is_string($price)) {
+            wc_add_notice(__('This payment method is not available right now. Please choose another one or try again later.', 'stablevoy-for-woocommerce'), 'error');
+            $order->addNote($price);
+            return ['result' => 'failure'];
+        }
+        [$request, $key] = $price;
         try {
             $created = $this->invoiceClients->create($this->settings())->invoices()->create(
-                new CreateInvoice($order->totalUsdCents(), (string) $order->id(), $this->get_return_url($wcOrder)),
+                new CreateInvoice($request['usdCents'], (string) $order->id(), $this->get_return_url($wcOrder), null, $request['amount'], $request['currency']),
                 // The attempt number changes when an invoice expired unpaid, so paying again gets a fresh invoice.
-                'wc-' . $order->id() . '-' . $order->totalUsdCents() . '-' . $order->invoiceAttempt(),
+                'wc-' . $order->id() . '-' . $key . '-' . $order->invoiceAttempt(),
             );
         } catch (StablevoyException $e) {
             // The buyer gets no internals of the shop's setup; the merchant finds them in the order notes.
@@ -192,10 +225,52 @@ final class Gateway extends WC_Payment_Gateway
             return ['result' => 'failure'];
         }
         $order->setInvoiceId($created->invoice->id);
+        if ($created->invoice->pricing !== null) {
+            $line = $this->priceLine->of($created->invoice->pricing, $created->invoice->amountUsdCents);
+            $order->setPriceLine($line);
+            // Its own note: WooCommerce drops the note of a status change when the order is already pending.
+            $order->addNote('Stablevoy: ' . $line);
+        }
         /* translators: %s: Stablevoy invoice id */
         $order->setStatus('pending', sprintf(__('Stablevoy: waiting for the customer to pay invoice %s', 'stablevoy-for-woocommerce'), $created->invoice->id));
         // Widget: the order pay page of this shop opens the payment page in a window (PayPage, spec SPEC-widget C.3).
         return ['result' => 'success', 'redirect' => $this->settings()->widget ? $wcOrder->get_checkout_payment_url(true) : $created->checkoutUrl];
+    }
+
+    /**
+     * What the invoice is created with: US cents for a USD order (the idempotency key of every earlier version), or the
+     * total in the smallest units of the order currency. A string is the order note saying why it cannot be created.
+     *
+     * @return array{array{usdCents: ?int, amount: ?int, currency: ?string}, string}|string
+     */
+    private function price(PayableOrder $order): array|string
+    {
+        $code = $order->currency();
+        if ($code === CurrencyGuard::USD) {
+            $cents = $order->totalUsdCents();
+            return [['usdCents' => $cents, 'amount' => null, 'currency' => null], (string) $cents];
+        }
+        $known = $this->checkoutTerms()?->currency($code);
+        if ($known === null) {
+            /* translators: %s: the order currency code */
+            return sprintf(__('Stablevoy: no invoice was created because the order is in %s, which the Stablevoy API does not list for this store right now.', 'stablevoy-for-woocommerce'), $code);
+        }
+        try {
+            $amount = $order->totalMinor($known->exponent);
+        } catch (\InvalidArgumentException) {
+            /* translators: 1: the order currency code, 2: decimals of that currency */
+            return sprintf(__('Stablevoy: no invoice was created because the order total has more decimals than %1$s has (%2$d).', 'stablevoy-for-woocommerce'), $code, $known->exponent);
+        }
+        return [['usdCents' => null, 'amount' => $amount, 'currency' => $code], $amount . $code];
+    }
+
+    /** The price in the shop currency and the US dollars to pay, for an order in another currency. */
+    public function thankYou($order_id): void
+    {
+        $line = $this->orders->find((int) $order_id)?->priceLine();
+        if ($line !== null) {
+            echo '<p class="stablevoy-price">' . esc_html($line) . '</p>';
+        }
     }
 
     /** True for a minute after the API could not be reached for the checkout terms (shown in the admin notice). */

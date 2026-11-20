@@ -48,7 +48,7 @@ final class OrderPaymentService
         if ($order->invoiceId() !== $event->invoiceId) {
             return new WebhookOutcome(409, 'invoice does not belong to this order');
         }
-        if ($event->amountUsdCents !== $order->totalUsdCents()) {
+        if (!self::amountMatches($order, $event)) {
             /* translators: %s: webhook event type, for example invoice.paid */
             $order->addNote(sprintf(__('Stablevoy: ignored %s because the invoice amount does not match the order total.', 'stablevoy-for-woocommerce'), $event->type));
             return new WebhookOutcome(409, 'amount mismatch');
@@ -60,6 +60,25 @@ final class OrderPaymentService
         $this->apply($order, $event);
         $order->rememberEvent($event->id);
         return new WebhookOutcome(200, 'ok');
+    }
+
+    /**
+     * A USD order is compared in cents, as always. An order in another currency is compared with the price the invoice
+     * was created with (currency and amount in smallest units), never with the converted dollar amount.
+     */
+    private static function amountMatches(PayableOrder $order, WebhookEvent $event): bool
+    {
+        if ($order->currency() === 'USD') {
+            return $event->priceCurrency === null && $event->amountUsdCents === $order->totalUsdCents();
+        }
+        if ($event->priceCurrency !== $order->currency() || $event->priceAmount === null || $event->priceExponent === null) {
+            return false;
+        }
+        try {
+            return $event->priceAmount === $order->totalMinor($event->priceExponent);
+        } catch (\InvalidArgumentException) {
+            return false;
+        }
     }
 
     private function apply(PayableOrder $order, WebhookEvent $event): void

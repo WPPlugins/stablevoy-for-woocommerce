@@ -19,6 +19,10 @@ final class WebhookEvent
         public readonly ?string $holdReason,
         /** @var list<string> Network keys of the payments the invoice has received so far. */
         public readonly array $paymentNetworks = [],
+        /** For an invoice priced in another currency than USD: its ISO code, amount in smallest units and their decimals. */
+        public readonly ?string $priceCurrency = null,
+        public readonly ?int $priceAmount = null,
+        public readonly ?int $priceExponent = null,
     ) {
     }
 
@@ -45,6 +49,9 @@ final class WebhookEvent
             $invoice?->amountUsdCents,
             $invoice?->holdReason,
             array_map(static fn (Payment $payment): string => $payment->network, $invoice->payments ?? []),
+            $invoice?->pricing?->currency,
+            $invoice?->pricing?->amount,
+            $invoice?->pricing?->exponent,
         );
     }
 }

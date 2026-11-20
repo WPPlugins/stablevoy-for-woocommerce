@@ -13,6 +13,7 @@ final class WcOrder implements PayableOrder
     private const META_INVOICE = '_stablevoy_invoice_id';
     private const META_EVENTS = '_stablevoy_events';
     private const META_ATTEMPT = '_stablevoy_attempt';
+    private const META_PRICE_LINE = '_stablevoy_price_line';
 
     public function __construct(
         private readonly WC_Order $order,
@@ -28,6 +29,11 @@ final class WcOrder implements PayableOrder
     public function totalUsdCents(): int
     {
         return $this->money->toCents((string) $this->order->get_total('edit'));
+    }
+
+    public function totalMinor(int $exponent): int
+    {
+        return $this->money->toMinor((string) $this->order->get_total('edit'), $exponent);
     }
 
     public function currency(): string
@@ -95,6 +101,18 @@ final class WcOrder implements PayableOrder
     public function addNote(string $note): void
     {
         $this->order->add_order_note($note);
+    }
+
+    public function priceLine(): ?string
+    {
+        $value = $this->order->get_meta(self::META_PRICE_LINE);
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    public function setPriceLine(string $line): void
+    {
+        $this->order->update_meta_data(self::META_PRICE_LINE, $line);
+        $this->order->save();
     }
 
     /** @return list<string> */

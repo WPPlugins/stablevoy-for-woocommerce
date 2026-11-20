@@ -11,6 +11,9 @@ interface PayableOrder
 
     public function totalUsdCents(): int;
 
+    /** The order total in the smallest units of its currency (4999 for 49.99 EUR, 1500 for 1500 JPY). */
+    public function totalMinor(int $exponent): int;
+
     public function currency(): string;
 
     public function isPaid(): bool;
@@ -35,4 +38,9 @@ interface PayableOrder
     public function setStatus(string $status, string $note): void;
 
     public function addNote(string $note): void;
+
+    /** The price, the US dollar amount and the rate of an invoice in another currency, shown on the thank-you page. */
+    public function priceLine(): ?string;
+
+    public function setPriceLine(string $line): void;
 }

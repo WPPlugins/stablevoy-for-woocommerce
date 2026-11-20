@@ -11,7 +11,7 @@ use Stablevoy\WooCommerce\Api\ApiFailure;
 use Stablevoy\WooCommerce\Api\CheckoutTerms;
 use Stablevoy\WooCommerce\Api\StablevoyClientFactory;
 use Stablevoy\WooCommerce\Gateway\GatewaySettings;
-use Stablevoy\WooCommerce\Guard\CurrencyGuard;
+use Stablevoy\WooCommerce\Guard\CurrencyVerdict;
 
 /**
  * What the settings screen shows: local checks that need no network (fields, currency) and, on request, a live
@@ -22,15 +22,13 @@ final class ConnectionCheck
 {
     public function __construct(
         private readonly StablevoyClientFactory $clients,
-        private readonly CurrencyGuard $currency,
     ) {
     }
 
     /** @return list<CheckLine> */
-    public function local(GatewaySettings $settings, string $storeCurrency): array
+    public function local(GatewaySettings $settings, CurrencyVerdict $currency): array
     {
         $missing = $settings->missing();
-        $currencyOk = $this->currency->allows($storeCurrency);
         return [
             new CheckLine(
                 __('Settings filled in', 'stablevoy-for-woocommerce'),
@@ -42,11 +40,10 @@ final class ConnectionCheck
             ),
             new CheckLine(
                 __('Store currency', 'stablevoy-for-woocommerce'),
-                $currencyOk,
-                $currencyOk
-                    ? __('USD.', 'stablevoy-for-woocommerce')
-                    /* translators: %s: the store's currency code, for example EUR */
-                    : sprintf(__('Your store is priced in %s. Stablevoy invoices are in USD, so the payment method is hidden until the store currency is USD.', 'stablevoy-for-woocommerce'), $storeCurrency),
+                $currency->ok,
+                $currency->detail,
+                // Accepted, but the store's own rate is far from the market: a warning, never a plain check mark.
+                $currency->currency?->ownRateDiverges ?? false,
             ),
         ];
     }

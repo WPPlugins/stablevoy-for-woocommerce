@@ -30,6 +30,7 @@ use Stablevoy\WooCommerce\Gateway\WcGatewayOptions;
 use Stablevoy\WooCommerce\Guard\CurrencyGuard;
 use Stablevoy\WooCommerce\Guard\MoneyConverter;
 use Stablevoy\WooCommerce\Order\OrderPaymentService;
+use Stablevoy\WooCommerce\Order\PriceLine;
 use Stablevoy\WooCommerce\Order\WcOrderRepository;
 use Stablevoy\WooCommerce\Order\WpOptionOrderLock;
 use Stablevoy\WooCommerce\Webhook\WebhookController;
@@ -111,7 +112,7 @@ final class Plugin
         add_action('admin_notices', [$this, 'configurationNotice']);
         add_action('admin_notices', [$this, 'alertsNotice']);
         add_action('admin_enqueue_scripts', [$this, 'adminAssets']);
-        (new ConnectionAjax($this->connectionCheck(), fn () => $this->gateway()->settings()))->register();
+        (new ConnectionAjax($this->connectionCheck(), fn () => $this->gateway()->settings(), fn () => $this->gateway()->currencyVerdict()))->register();
         $this->connectController()->register();
     }
 
@@ -146,9 +147,9 @@ final class Plugin
             return;
         }
         $problems = $this->gateway()->settings()->missing();
-        if (!$this->currency->allows(get_woocommerce_currency())) {
-            /* translators: %s: the store's currency code, for example EUR */
-            $problems[] = sprintf(__('store currency must be USD (currently %s)', 'stablevoy-for-woocommerce'), get_woocommerce_currency());
+        $currency = $problems === [] ? $this->gateway()->currencyVerdict() : null;
+        if ($currency !== null && !$currency->ok) {
+            $problems[] = $currency->detail;
         }
         $terms = $problems === [] ? $this->gateway()->checkoutTerms() : null;
         if ($this->gateway()->limitsUnavailable()) {
@@ -161,8 +162,17 @@ final class Plugin
         }
         if ($problems !== []) {
             /* translators: %s: semicolon-separated list of problems */
-            echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Stablevoy is enabled but not offered at checkout: %s.', 'stablevoy-for-woocommerce'), implode('; ', $problems))) . '</p></div>';
+            echo '<div class="notice notice-error"><p>' . esc_html(sprintf(__('Stablevoy is enabled but not offered at checkout: %s', 'stablevoy-for-woocommerce'), rtrim(implode('; ', $problems), '.') . '.')) . '</p></div>';
             return;
+        }
+        if ($currency?->currency?->ownRateDiverges === true) {
+            printf(
+                '<div class="notice notice-warning"><p>%s <a href="%s" target="_blank" rel="noreferrer">%s</a></p></div>',
+                /* translators: %s: the store's currency code */
+                esc_html(sprintf(__('Stablevoy: your own %s rate for this store is more than 10%% away from the market rate, and every invoice uses it. Check it in the Stablevoy dashboard.', 'stablevoy-for-woocommerce'), $currency->currency->code)),
+                esc_url(SettingsScreen::DASHBOARD_URL),
+                esc_html__('Open the Stablevoy dashboard', 'stablevoy-for-woocommerce'),
+            );
         }
         if ($terms !== null && $terms->evmPayoutNeedsReview) {
             printf(
@@ -220,6 +230,7 @@ final class Plugin
             new SettingsScreen(),
             new ConnectPanel(),
             $this->connectActions(),
+            new PriceLine($this->money),
         );
     }
 
@@ -241,7 +252,7 @@ final class Plugin
 
     private function connectionCheck(): ConnectionCheck
     {
-        return new ConnectionCheck($this->clients(), $this->currency);
+        return new ConnectionCheck($this->clients());
     }
 
     /** The settings screen's copy and test buttons, loaded only on the Stablevoy section of WooCommerce settings. */

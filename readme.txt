@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.10.0
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,11 +43,11 @@ On the payment page the customer can pay on Tron with TronLink in the browser or
 
 = External service =
 
-This plugin connects to the Stablevoy API (https://api.stablevoy.com, or the URL you configure) to create an invoice for each order and to read your invoice limits and which of the store's networks have a payout address. It sends the order total, the order id and the order return URL. When you click Connect to Stablevoy, your browser opens https://stablevoy.com/app/connect/ with this shop's address, settings page address and webhook address; after you confirm there, the plugin sends a one-time code back to the Stablevoy API to receive the shop's API key and webhook secret. Disconnect asks the Stablevoy API to revoke that key. When an unpaid order is cancelled, the plugin asks the Stablevoy API to cancel its invoice. Stablevoy sends signed webhooks back to your site when a payment is confirmed or an invoice is cancelled. If you choose the payment widget ("How the customer pays", "On this site (widget)"), the order pay page loads the script https://stablevoy.com/js/v1/stablevoy.js, which shows the payment page https://stablevoy.com/pay/embed/ in a window; the browser sends it the invoice id and the address of your shop, nothing else, and nothing is used for tracking. With the default setting the customer is sent to the Stablevoy payment page instead and no script is loaded on your site. Terms of service: https://stablevoy.com/terms/ Privacy policy: https://stablevoy.com/privacy/
+This plugin connects to the Stablevoy API (https://api.stablevoy.com, or the URL you configure) to create an invoice for each order and to read your invoice limits, which of the store's networks have a payout address, and the currencies the store can be priced in with their current exchange rates. It sends the order total and its currency, the order id and the order return URL. When you click Connect to Stablevoy, your browser opens https://stablevoy.com/app/connect/ with this shop's address, settings page address and webhook address; after you confirm there, the plugin sends a one-time code back to the Stablevoy API to receive the shop's API key and webhook secret. Disconnect asks the Stablevoy API to revoke that key. When an unpaid order is cancelled, the plugin asks the Stablevoy API to cancel its invoice. Stablevoy sends signed webhooks back to your site when a payment is confirmed or an invoice is cancelled. If you choose the payment widget ("How the customer pays", "On this site (widget)"), the order pay page loads the script https://stablevoy.com/js/v1/stablevoy.js, which shows the payment page https://stablevoy.com/pay/embed/ in a window; the browser sends it the invoice id and the address of your shop, nothing else, and nothing is used for tracking. With the default setting the customer is sent to the Stablevoy payment page instead and no script is loaded on your site. Terms of service: https://stablevoy.com/terms/ Privacy policy: https://stablevoy.com/privacy/
 
 == Installation ==
 
-1. Install and activate the plugin. Your store currency must be USD.
+1. Install and activate the plugin. The store can be priced in US dollars or in one of the 30 currencies Stablevoy supports, such as EUR or GBP.
 2. In WooCommerce, Settings, Payments, Stablevoy click Connect to Stablevoy.
 3. Sign in to Stablevoy with your wallet, choose or create a store and confirm. You come back to the settings with everything saved and tested; click Turn on payments.
 
@@ -81,7 +81,7 @@ No. On Tron there are no contracts and nothing to forward: the customer pays you
 
 = Does my store currency have to be USD? =
 
-Yes. Invoices are in US dollars, so the WooCommerce store currency must be USD.
+No. The store can be priced in US dollars or in one of the 30 currencies Stablevoy supports (the euro, the pound and the other currencies of the ECB reference rates). Each invoice is converted to US dollars once, when it is created, at the ECB reference rate checked against Coinbase, or at your own fixed rate if you set one for the store in the Stablevoy dashboard. The customer pays that amount in USDT or USDC, and the order notes and the thank-you page show the price, the dollars and the rate. If the currency is not supported or there is no fresh rate, the payment method is hidden and the admin says why.
 
 = Can customers pay without leaving my shop? =
 
@@ -107,6 +107,11 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.11.0 =
+* The store can now be priced in one of 30 currencies, not only US dollars. Each invoice is created in the order currency and converted to US dollars once, at the ECB reference rate or at your own fixed rate for the store; the order notes and the thank-you page show the price, the dollars and the rate.
+* The payment method is hidden, and the admin says why, when the store currency is not supported, when there is no fresh exchange rate, or when prices have more decimals than the currency. The admin also warns when your own rate is more than 10% away from the market rate.
+* Stablevoy PHP SDK 1.11.0.
 
 = 1.10.0 =
 * When GitHub finds this shop's Stablevoy API key or webhook signing secret in public code, the plugin now accepts the Stablevoy notice about it, logs it and shows what to do in the admin until the key or secret is replaced. Before, it refused these notices, and their retries could count against the webhook endpoint.
