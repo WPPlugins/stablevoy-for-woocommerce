@@ -4,12 +4,12 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit4dae26be6ad8f44f561e3a9dfe220242
+class ComposerStaticInit3010551aa62d46950d56a20d97daaf24
 {
     public static $classMap = array (
-        'ComposerAutoloaderInit4dae26be6ad8f44f561e3a9dfe220242' => __DIR__ . '/..' . '/composer/autoload_real.php',
+        'ComposerAutoloaderInit3010551aa62d46950d56a20d97daaf24' => __DIR__ . '/..' . '/composer/autoload_real.php',
         'Composer\\Autoload\\ClassLoader' => __DIR__ . '/..' . '/composer/ClassLoader.php',
-        'Composer\\Autoload\\ComposerStaticInit4dae26be6ad8f44f561e3a9dfe220242' => __DIR__ . '/..' . '/composer/autoload_static.php',
+        'Composer\\Autoload\\ComposerStaticInit3010551aa62d46950d56a20d97daaf24' => __DIR__ . '/..' . '/composer/autoload_static.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => __DIR__ . '/..' . '/php-http/discovery/src/ClassDiscovery.php',
         'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => __DIR__ . '/..' . '/php-http/discovery/src/Composer/Plugin.php',
@@ -91,6 +91,11 @@ class ComposerStaticInit4dae26be6ad8f44f561e3a9dfe220242
         'StablevoyWooVendor\\Stablevoy\\Key\\KeyCheck' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Key/KeyCheck.php',
         'StablevoyWooVendor\\Stablevoy\\Key\\KeyFormat' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Key/KeyFormat.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\ApiKeysPerStore' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/ApiKeysPerStore.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\CheckoutFunnel' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CheckoutFunnel.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\CheckoutStep' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CheckoutStep.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\CheckoutSurface' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CheckoutSurface.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\CheckoutTrail' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CheckoutTrail.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\CheckoutTrailStep' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CheckoutTrailStep.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\ConnectedStore' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/ConnectedStore.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\CreateInvoice' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CreateInvoice.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\CreatedInvoice' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/CreatedInvoice.php',
@@ -116,6 +121,7 @@ class ComposerStaticInit4dae26be6ad8f44f561e3a9dfe220242
         'StablevoyWooVendor\\Stablevoy\\Model\\Store' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/Store.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\StoreRate' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/StoreRate.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\SummaryPeriod' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/SummaryPeriod.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\SummaryRange' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/SummaryRange.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\Token' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/Token.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\UnmatchedTransfer' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/UnmatchedTransfer.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\WebhookHealth' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/WebhookHealth.php',
@@ -165,6 +171,16 @@ class ComposerStaticInit4dae26be6ad8f44f561e3a9dfe220242
         'Stablevoy\\WooCommerce\\Guard\\CurrencyGuard' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Guard/CurrencyGuard.php',
         'Stablevoy\\WooCommerce\\Guard\\CurrencyVerdict' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Guard/CurrencyVerdict.php',
         'Stablevoy\\WooCommerce\\Guard\\MoneyConverter' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Guard/MoneyConverter.php',
+        'Stablevoy\\WooCommerce\\Insight\\CheckoutInsight' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/CheckoutInsight.php',
+        'Stablevoy\\WooCommerce\\Insight\\FunnelPeriod' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/FunnelPeriod.php',
+        'Stablevoy\\WooCommerce\\Insight\\FunnelView' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/FunnelView.php',
+        'Stablevoy\\WooCommerce\\Insight\\FunnelWidget' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/FunnelWidget.php',
+        'Stablevoy\\WooCommerce\\Insight\\InsightAjax' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/InsightAjax.php',
+        'Stablevoy\\WooCommerce\\Insight\\InsightAnswer' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/InsightAnswer.php',
+        'Stablevoy\\WooCommerce\\Insight\\InsightErrors' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/InsightErrors.php',
+        'Stablevoy\\WooCommerce\\Insight\\InsightScript' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/InsightScript.php',
+        'Stablevoy\\WooCommerce\\Insight\\TrailBox' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/TrailBox.php',
+        'Stablevoy\\WooCommerce\\Insight\\TrailView' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Insight/TrailView.php',
         'Stablevoy\\WooCommerce\\Order\\CancellationGuard' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Order/CancellationGuard.php',
         'Stablevoy\\WooCommerce\\Order\\InvoiceCanceller' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Order/InvoiceCanceller.php',
         'Stablevoy\\WooCommerce\\Order\\OrderLock' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Order/OrderLock.php',
@@ -190,7 +206,7 @@ class ComposerStaticInit4dae26be6ad8f44f561e3a9dfe220242
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit4dae26be6ad8f44f561e3a9dfe220242::$classMap;
+            $loader->classMap = ComposerStaticInit3010551aa62d46950d56a20d97daaf24::$classMap;
 
         }, null, ClassLoader::class);
     }

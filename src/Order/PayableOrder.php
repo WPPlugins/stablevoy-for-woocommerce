@@ -20,6 +20,9 @@ interface PayableOrder
 
     public function status(): string;
 
+    /** The id of the payment gateway the order was placed with ('stablevoy' for this plugin). */
+    public function paymentMethod(): string;
+
     public function invoiceId(): ?string;
 
     public function setInvoiceId(string $invoiceId): void;

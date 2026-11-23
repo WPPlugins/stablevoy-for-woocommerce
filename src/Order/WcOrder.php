@@ -51,6 +51,11 @@ final class WcOrder implements PayableOrder
         return $this->order->get_status();
     }
 
+    public function paymentMethod(): string
+    {
+        return $this->order->get_payment_method();
+    }
+
     public function invoiceId(): ?string
     {
         $value = $this->order->get_meta(self::META_INVOICE);

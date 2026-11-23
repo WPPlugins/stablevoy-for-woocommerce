@@ -19,7 +19,7 @@ use StablevoyWooVendor\Stablevoy\Resource\UnmatchedTransfers;
  */
 final class Client
 {
-    public const VERSION = '1.11.0';
+    public const VERSION = '1.12.0';
     public function __construct(private readonly Invoices $invoices, private readonly Stores $stores, private readonly Platform $platform, private readonly UnmatchedTransfers $unmatchedTransfers, private readonly Currencies $currencies)
     {
     }

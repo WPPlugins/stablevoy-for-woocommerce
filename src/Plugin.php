@@ -43,6 +43,14 @@ use Stablevoy\WooCommerce\Gateway\CheckoutTermsCache;
 use Stablevoy\WooCommerce\Gateway\PayPage;
 use Stablevoy\WooCommerce\Order\CancellationGuard;
 use Stablevoy\WooCommerce\Order\InvoiceCanceller;
+use Stablevoy\WooCommerce\Insight\CheckoutInsight;
+use Stablevoy\WooCommerce\Insight\FunnelView;
+use Stablevoy\WooCommerce\Insight\FunnelWidget;
+use Stablevoy\WooCommerce\Insight\InsightAjax;
+use Stablevoy\WooCommerce\Insight\InsightErrors;
+use Stablevoy\WooCommerce\Insight\InsightScript;
+use Stablevoy\WooCommerce\Insight\TrailBox;
+use Stablevoy\WooCommerce\Insight\TrailView;
 
 /** Composition root: the only place that constructs the plugin's objects, and hook registration. */
 final class Plugin
@@ -114,6 +122,25 @@ final class Plugin
         add_action('admin_enqueue_scripts', [$this, 'adminAssets']);
         (new ConnectionAjax($this->connectionCheck(), fn () => $this->gateway()->settings(), fn () => $this->gateway()->currencyVerdict()))->register();
         $this->connectController()->register();
+        $this->registerInsight();
+    }
+
+    /** The payment page cards: the store funnel on the WordPress Dashboard and the steps of each Stablevoy order. */
+    private function registerInsight(): void
+    {
+        $script = new InsightScript($this->pluginFile, $this->version());
+        $settings = fn (): GatewaySettings => $this->gateway()->settings();
+        (new FunnelWidget($settings, $script, admin_url('admin.php?page=wc-settings&tab=checkout&section=' . Gateway::ID), SettingsScreen::DASHBOARD_URL))->register();
+        (new TrailBox(new WcOrderRepository($this->money), $script))->register();
+        (new InsightAjax(fn (): CheckoutInsight => new CheckoutInsight(
+            $this->clients(),
+            $settings,
+            new WcOrderRepository($this->money),
+            new FunnelView(),
+            new TrailView(static fn (\DateTimeImmutable $at): string => (string) wp_date(get_option('date_format') . ' ' . get_option('time_format'), $at->getTimestamp())),
+            new InsightErrors(),
+            Gateway::ID,
+        )))->register();
     }
 
     /** An unpaid Stablevoy order cancelled in the shop cancels its invoice (spec SPEC-widget D.1). */

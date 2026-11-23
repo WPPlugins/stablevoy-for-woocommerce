@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,7 @@ Accept USDT TRC20 on Tron with no fee, USDT BEP20 and USDC on BNB Chain (BSC), a
 * Sender addresses are screened against the OFAC sanctions list.
 * Pay on the Stablevoy payment page, or in a window on your own order page (the payment widget).
 * Cancelling an unpaid order cancels its invoice, so the customer is told not to pay it.
+* See where buyers stop on the payment page: a card on the WordPress Dashboard counts who opened it, copied the details, started a wallet and paid, and each Stablevoy order shows its own steps. Counts only, nothing about the buyer is kept.
 * Works with the block checkout and the classic checkout, and with High-Performance Order Storage.
 
 = Pricing =
@@ -107,6 +108,12 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.12.0 =
+* New card on the WordPress Dashboard, Stablevoy payment page: for a period you choose, how many buyers opened the payment page, copied the details, started a wallet, sent the payment and paid, with the step where most of them stop. Counts only, nothing about the buyer is kept.
+* New box on each order paid with Stablevoy, Stablevoy payment steps: what the buyer did on the payment page for that order, with times. Works with HPOS and with posts storage.
+* Both load after the screen, so the admin never waits for the Stablevoy API, and say plainly when something fails.
+* Stablevoy PHP SDK 1.12.0.
 
 = 1.11.0 =
 * The store can now be priced in one of 30 currencies, not only US dollars. Each invoice is created in the order currency and converted to US dollars once, at the ECB reference rate or at your own fixed rate for the store; the order notes and the thank-you page show the price, the dollars and the rate.

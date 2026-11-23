@@ -1,0 +1,5 @@
+/* Payment page cards (insight.js). */
+.stablevoy-insight-table td:nth-child(2),
+.stablevoy-insight-table td:nth-child(3) { text-align: right; white-space: nowrap; }
+.stablevoy-insight-detail { padding-left: 24px !important; }
+.stablevoy-insight-error { color: #b32d2e; }
