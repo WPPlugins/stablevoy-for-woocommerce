@@ -9,8 +9,9 @@ use StablevoyWooVendor\Stablevoy\Exception\StablevoyException;
 use StablevoyWooVendor\Stablevoy\Exception\UnexpectedResponseException;
 
 /**
- * What decides whether the payment method is offered: the effective invoice range (the stricter of the platform bounds
- * and the store's own limits) and the networks that can be paid, which need a payout wallet on the Stablevoy account.
+ * What decides whether the payment method is offered: the invoice range the API gives for the store (the account bounds
+ * narrowed by the store's own limits; never computed here) and the networks that can be paid, which need a payout wallet
+ * on the Stablevoy account.
  */
 final class CheckoutTerms
 {
@@ -39,14 +40,14 @@ final class CheckoutTerms
     /** @throws StablevoyException */
     public static function read(Client $client): self
     {
-        $platform = $client->platform()->limits();
         $store = $client->stores()->current();
-        if ($platform->minInvoiceUsdCents <= 0 || $platform->maxInvoiceUsdCents <= 0) {
-            throw new UnexpectedResponseException('The API returned no invoice limits');
+        $range = $store->invoiceRange;
+        if ($range->minUsdCents <= 0 || $range->maxUsdCents < $range->minUsdCents) {
+            throw new UnexpectedResponseException('The API returned no usable invoice range');
         }
         return new self(
-            max($platform->minInvoiceUsdCents, $store->minInvoiceUsdCents ?? 0),
-            min($platform->maxInvoiceUsdCents, $store->maxInvoiceUsdCents ?? $platform->maxInvoiceUsdCents),
+            $range->minUsdCents,
+            $range->maxUsdCents,
             $store->enabledNetworks,
             $store->networksWithoutPayout,
             $store->evmPayoutNeedsReview(),

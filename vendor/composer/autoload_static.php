@@ -4,12 +4,12 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit3010551aa62d46950d56a20d97daaf24
+class ComposerStaticInitea3df33abca070b3700f672fe3af0a22
 {
     public static $classMap = array (
-        'ComposerAutoloaderInit3010551aa62d46950d56a20d97daaf24' => __DIR__ . '/..' . '/composer/autoload_real.php',
+        'ComposerAutoloaderInitea3df33abca070b3700f672fe3af0a22' => __DIR__ . '/..' . '/composer/autoload_real.php',
         'Composer\\Autoload\\ClassLoader' => __DIR__ . '/..' . '/composer/ClassLoader.php',
-        'Composer\\Autoload\\ComposerStaticInit3010551aa62d46950d56a20d97daaf24' => __DIR__ . '/..' . '/composer/autoload_static.php',
+        'Composer\\Autoload\\ComposerStaticInitea3df33abca070b3700f672fe3af0a22' => __DIR__ . '/..' . '/composer/autoload_static.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => __DIR__ . '/..' . '/php-http/discovery/src/ClassDiscovery.php',
         'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => __DIR__ . '/..' . '/php-http/discovery/src/Composer/Plugin.php',
@@ -107,6 +107,7 @@ class ComposerStaticInit3010551aa62d46950d56a20d97daaf24
         'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceFilter' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoiceFilter.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\InvoicePage' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoicePage.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\InvoicePricing' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoicePricing.php',
+        'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceRange' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoiceRange.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceSource' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoiceSource.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceStatus' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoiceStatus.php',
         'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceSummary' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Model/InvoiceSummary.php',
@@ -206,7 +207,7 @@ class ComposerStaticInit3010551aa62d46950d56a20d97daaf24
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInit3010551aa62d46950d56a20d97daaf24::$classMap;
+            $loader->classMap = ComposerStaticInitea3df33abca070b3700f672fe3af0a22::$classMap;
 
         }, null, ClassLoader::class);
     }

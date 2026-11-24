@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.12.0
+Stable tag: 1.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -108,6 +108,10 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.13.0 =
+* The payment method is offered for the amounts your Stablevoy account and store accept now, as Stablevoy gives them. An account with a higher cap per invoice, set on request, can take larger orders at checkout.
+* Stablevoy PHP SDK 1.13.0.
 
 = 1.12.0 =
 * New card on the WordPress Dashboard, Stablevoy payment page: for a period you choose, how many buyers opened the payment page, copied the details, started a wallet, sent the payment and paid, with the step where most of them stop. Counts only, nothing about the buyer is kept.

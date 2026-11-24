@@ -6,9 +6,9 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname(dirname($vendorDir));
 
 return array(
-    'ComposerAutoloaderInit3010551aa62d46950d56a20d97daaf24' => $vendorDir . '/composer/autoload_real.php',
+    'ComposerAutoloaderInitea3df33abca070b3700f672fe3af0a22' => $vendorDir . '/composer/autoload_real.php',
     'Composer\\Autoload\\ClassLoader' => $vendorDir . '/composer/ClassLoader.php',
-    'Composer\\Autoload\\ComposerStaticInit3010551aa62d46950d56a20d97daaf24' => $vendorDir . '/composer/autoload_static.php',
+    'Composer\\Autoload\\ComposerStaticInitea3df33abca070b3700f672fe3af0a22' => $vendorDir . '/composer/autoload_static.php',
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
     'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => $vendorDir . '/php-http/discovery/src/ClassDiscovery.php',
     'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => $vendorDir . '/php-http/discovery/src/Composer/Plugin.php',
@@ -106,6 +106,7 @@ return array(
     'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceFilter' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/InvoiceFilter.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\InvoicePage' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/InvoicePage.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\InvoicePricing' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/InvoicePricing.php',
+    'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceRange' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/InvoiceRange.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceSource' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/InvoiceSource.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceStatus' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/InvoiceStatus.php',
     'StablevoyWooVendor\\Stablevoy\\Model\\InvoiceSummary' => $vendorDir . '/stablevoy/stablevoy-php/src/Model/InvoiceSummary.php',

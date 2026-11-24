@@ -334,17 +334,17 @@
         },
         {
             "name": "stablevoy/stablevoy-php",
-            "version": "v1.12.0",
-            "version_normalized": "1.12.0.0",
+            "version": "v1.13.0",
+            "version_normalized": "1.13.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/stablevoy/stablevoy-php.git",
-                "reference": "00b1db4206eedb343a9d47edfeb5c50251369eff"
+                "reference": "75d256d28f7770ac307f043caf383dff01c9791a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/stablevoy/stablevoy-php/zipball/00b1db4206eedb343a9d47edfeb5c50251369eff",
-                "reference": "00b1db4206eedb343a9d47edfeb5c50251369eff",
+                "url": "https://api.github.com/repos/stablevoy/stablevoy-php/zipball/75d256d28f7770ac307f043caf383dff01c9791a",
+                "reference": "75d256d28f7770ac307f043caf383dff01c9791a",
                 "shasum": ""
             },
             "require": {
@@ -363,7 +363,7 @@
                 "phpstan/phpstan-phpunit": "^2.1",
                 "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0 || ^13.0"
             },
-            "time": "2026-11-22T12:38:50+00:00",
+            "time": "2026-11-24T08:54:16+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
