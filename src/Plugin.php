@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce;
 
+use StablevoyWooVendor\Stablevoy\Checkout\CheckoutLink;
+use StablevoyWooVendor\Stablevoy\Checkout\PayoutAnchor;
 use Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry;
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 use StablevoyWooVendor\Nyholm\Psr7\Factory\Psr17Factory;
@@ -36,6 +38,13 @@ use Stablevoy\WooCommerce\Order\WpOptionOrderLock;
 use Stablevoy\WooCommerce\Webhook\WebhookController;
 use Stablevoy\WooCommerce\Webhook\KeyLeakHandler;
 use Stablevoy\WooCommerce\Webhook\WpOptionKeyLeakStore;
+use Stablevoy\WooCommerce\Payout\PayoutController;
+use Stablevoy\WooCommerce\Payout\PayoutGuard;
+use Stablevoy\WooCommerce\Payout\PayoutNotice;
+use Stablevoy\WooCommerce\Payout\PayoutReview;
+use Stablevoy\WooCommerce\Payout\PayoutWalletStore;
+use Stablevoy\WooCommerce\Payout\WpAdminMailer;
+use Stablevoy\WooCommerce\Payout\WpOptionPayoutWalletStore;
 use Stablevoy\WooCommerce\Support\WcPluginLog;
 use Stablevoy\WooCommerce\Connection\AdminAlerts;
 use Stablevoy\WooCommerce\Gateway\GatewaySettings;
@@ -68,11 +77,15 @@ final class Plugin
     /** The payment widget and the hosted payment page; development sites override them with filters. */
     private const DEFAULT_WIDGET_SCRIPT_URL = 'https://stablevoy.com/js/v1/stablevoy.js';
     private const DEFAULT_PAY_PAGE_URL = 'https://stablevoy.com/pay/?i=';
+    /** The site the payment links are built on (CheckoutLink); a checkoutUrl of another site is refused. */
+    private const DEFAULT_SITE_URL = 'https://stablevoy.com';
 
     private ?Gateway $gateway = null;
     private ?StablevoyClientFactory $clients = null;
     private ?StablevoyClientFactory $checkoutClients = null;
     private ?ConnectActions $connectActions = null;
+    private ?PayoutWalletStore $wallets = null;
+    private ?PayoutController $payoutController = null;
     /** Shared by the webhook handler and the order-cancelled listener of one request. */
     private readonly CancellationGuard $cancellations;
     private readonly Psr17Factory $psr17;
@@ -122,6 +135,7 @@ final class Plugin
         add_action('admin_enqueue_scripts', [$this, 'adminAssets']);
         (new ConnectionAjax($this->connectionCheck(), fn () => $this->gateway()->settings(), fn () => $this->gateway()->currencyVerdict()))->register();
         $this->connectController()->register();
+        $this->payoutController()->register();
         $this->registerInsight();
     }
 
@@ -227,14 +241,18 @@ final class Plugin
         }
         $settings = $this->gateway()->settings();
         $terms = $settings->missing() === [] ? $this->gateway()->checkoutTerms() : null;
-        $alerts = new AdminAlerts(new WpOptionKeyLeakStore(), static fn (\DateTimeImmutable $at): string => (string) wp_date(get_option('date_format') . ' ' . get_option('time_format'), $at->getTimestamp()), SettingsScreen::DASHBOARD_URL);
-        foreach ($alerts->for($settings, $terms) as $alert) {
+        $alerts = (new AdminAlerts(new WpOptionKeyLeakStore(), static fn (\DateTimeImmutable $at): string => (string) wp_date(get_option('date_format') . ' ' . get_option('time_format'), $at->getTimestamp()), SettingsScreen::DASHBOARD_URL))->for($settings, $terms);
+        $payout = $terms === null ? null : (new PayoutNotice($this->wallets(), new PayoutReview(), fn (PayoutAnchor $wallets): string => $this->payoutController()->url($wallets)))->for($terms);
+        if ($payout !== null) {
+            $alerts[] = $payout;
+        }
+        foreach ($alerts as $alert) {
             $class = $alert->level === 'error' ? 'notice-error' : 'notice-warning';
             if ($alert->linkUrl === null) {
                 printf('<div class="notice %s"><p>%s</p></div>', esc_attr($class), esc_html($alert->text));
                 continue;
             }
-            printf('<div class="notice %s"><p>%s <a href="%s" target="_blank" rel="noreferrer">%s</a></p></div>', esc_attr($class), esc_html($alert->text), esc_url($alert->linkUrl), esc_html((string) $alert->linkText));
+            printf('<div class="notice %s"><p>%s <a href="%s"%s>%s</a></p></div>', esc_attr($class), esc_html($alert->text), esc_url($alert->linkUrl), $alert->external ? ' target="_blank" rel="noreferrer"' : '', esc_html((string) $alert->linkText));
         }
     }
 
@@ -258,7 +276,19 @@ final class Plugin
             new ConnectPanel(),
             $this->connectActions(),
             new PriceLine($this->money),
+            new PayoutGuard($this->wallets(), new CheckoutLink((string) apply_filters('stablevoy_site_url', self::DEFAULT_SITE_URL)), new WpAdminMailer(new WcPluginLog()), $this->connectActions()->settingsUrl()),
+            $this->wallets(),
         );
+    }
+
+    private function wallets(): PayoutWalletStore
+    {
+        return $this->wallets ??= new WpOptionPayoutWalletStore();
+    }
+
+    private function payoutController(): PayoutController
+    {
+        return $this->payoutController ??= new PayoutController($this->wallets(), new ConnectNotices(), $this->connectActions()->settingsUrl());
     }
 
     private function clients(): StablevoyClientFactory
@@ -304,7 +334,7 @@ final class Plugin
         $options = new WcGatewayOptions(fn (): Gateway => $this->gateway());
         return new ConnectController(
             new ConnectStart($sessions, new Pkce(), $endpoints->connectPageUrl, $this->version()),
-            new ConnectCallback($sessions, $this->clients(), $options),
+            new ConnectCallback($sessions, $this->clients(), $options, $this->wallets()),
             new Disconnect($this->clients(), $options),
             $options,
             new ConnectNotices(),

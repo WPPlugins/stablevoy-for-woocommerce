@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Order;
 
+use StablevoyWooVendor\Stablevoy\Checkout\PayoutAnchor;
 use Stablevoy\WooCommerce\Guard\MoneyConverter;
 use WC_Order;
 
@@ -14,6 +15,7 @@ final class WcOrder implements PayableOrder
     private const META_EVENTS = '_stablevoy_events';
     private const META_ATTEMPT = '_stablevoy_attempt';
     private const META_PRICE_LINE = '_stablevoy_price_line';
+    private const META_PAYOUT = '_stablevoy_payout_anchor';
 
     public function __construct(
         private readonly WC_Order $order,
@@ -117,6 +119,23 @@ final class WcOrder implements PayableOrder
     public function setPriceLine(string $line): void
     {
         $this->order->update_meta_data(self::META_PRICE_LINE, $line);
+        $this->order->save();
+    }
+
+    public function payoutAnchor(): ?PayoutAnchor
+    {
+        $value = $this->order->get_meta(self::META_PAYOUT);
+        if (!is_array($value)) {
+            return null;
+        }
+        $evm = isset($value['evm']) && is_string($value['evm']) ? $value['evm'] : null;
+        $tron = isset($value['tron']) && is_string($value['tron']) ? $value['tron'] : null;
+        return $evm === null && $tron === null ? null : new PayoutAnchor($evm, $tron);
+    }
+
+    public function setPayoutAnchor(PayoutAnchor $wallets): void
+    {
+        $this->order->update_meta_data(self::META_PAYOUT, ['evm' => $wallets->evm, 'tron' => $wallets->tron]);
         $this->order->save();
     }
 

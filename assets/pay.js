@@ -12,6 +12,8 @@
     state.textContent = '';
     window.Stablevoy.open({
       invoiceId: config.invoiceId,
+      // The payout wallets the shop confirmed: the payment page refuses any other one (widget 1.0.4).
+      payout: config.payout || undefined,
       onFinal: function (outcome) {
         done = true;
         // Paid: the thank-you page shows the order as the signed webhook left it.

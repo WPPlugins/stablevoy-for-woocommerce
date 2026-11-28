@@ -4,12 +4,12 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitea3df33abca070b3700f672fe3af0a22
+class ComposerStaticInit85818ac316f1858d403e905214a73f04
 {
     public static $classMap = array (
-        'ComposerAutoloaderInitea3df33abca070b3700f672fe3af0a22' => __DIR__ . '/..' . '/composer/autoload_real.php',
+        'ComposerAutoloaderInit85818ac316f1858d403e905214a73f04' => __DIR__ . '/..' . '/composer/autoload_real.php',
         'Composer\\Autoload\\ClassLoader' => __DIR__ . '/..' . '/composer/ClassLoader.php',
-        'Composer\\Autoload\\ComposerStaticInitea3df33abca070b3700f672fe3af0a22' => __DIR__ . '/..' . '/composer/autoload_static.php',
+        'Composer\\Autoload\\ComposerStaticInit85818ac316f1858d403e905214a73f04' => __DIR__ . '/..' . '/composer/autoload_static.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'StablevoyWooVendor\\Http\\Discovery\\ClassDiscovery' => __DIR__ . '/..' . '/php-http/discovery/src/ClassDiscovery.php',
         'StablevoyWooVendor\\Http\\Discovery\\Composer\\Plugin' => __DIR__ . '/..' . '/php-http/discovery/src/Composer/Plugin.php',
@@ -63,6 +63,9 @@ class ComposerStaticInitea3df33abca070b3700f672fe3af0a22
         'StablevoyWooVendor\\Psr\\Http\\Message\\UploadedFileInterface' => __DIR__ . '/..' . '/psr/http-message/src/UploadedFileInterface.php',
         'StablevoyWooVendor\\Psr\\Http\\Message\\UriFactoryInterface' => __DIR__ . '/..' . '/psr/http-factory/src/UriFactoryInterface.php',
         'StablevoyWooVendor\\Psr\\Http\\Message\\UriInterface' => __DIR__ . '/..' . '/psr/http-message/src/UriInterface.php',
+        'StablevoyWooVendor\\Stablevoy\\Checkout\\AnchoredLink' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Checkout/AnchoredLink.php',
+        'StablevoyWooVendor\\Stablevoy\\Checkout\\CheckoutLink' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Checkout/CheckoutLink.php',
+        'StablevoyWooVendor\\Stablevoy\\Checkout\\PayoutAnchor' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Checkout/PayoutAnchor.php',
         'StablevoyWooVendor\\Stablevoy\\Client' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Client.php',
         'StablevoyWooVendor\\Stablevoy\\ClientOptions' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/ClientOptions.php',
         'StablevoyWooVendor\\Stablevoy\\Connect\\ConnectClient' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Connect/ConnectClient.php',
@@ -71,6 +74,7 @@ class ComposerStaticInitea3df33abca070b3700f672fe3af0a22
         'StablevoyWooVendor\\Stablevoy\\Exception\\ConfigurationException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/ConfigurationException.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\MaintenanceException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/MaintenanceException.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\NotFoundException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/NotFoundException.php',
+        'StablevoyWooVendor\\Stablevoy\\Exception\\PayoutMismatchException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/PayoutMismatchException.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\RateLimitedException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/RateLimitedException.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\SignatureException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/SignatureException.php',
         'StablevoyWooVendor\\Stablevoy\\Exception\\StablevoyException' => __DIR__ . '/..' . '/stablevoy/stablevoy-php/src/Exception/StablevoyException.php',
@@ -193,6 +197,14 @@ class ComposerStaticInitea3df33abca070b3700f672fe3af0a22
         'Stablevoy\\WooCommerce\\Order\\WcOrderRepository' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Order/WcOrderRepository.php',
         'Stablevoy\\WooCommerce\\Order\\WebhookOutcome' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Order/WebhookOutcome.php',
         'Stablevoy\\WooCommerce\\Order\\WpOptionOrderLock' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Order/WpOptionOrderLock.php',
+        'Stablevoy\\WooCommerce\\Payout\\AdminMailer' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Payout/AdminMailer.php',
+        'Stablevoy\\WooCommerce\\Payout\\PayoutController' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Payout/PayoutController.php',
+        'Stablevoy\\WooCommerce\\Payout\\PayoutGuard' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Payout/PayoutGuard.php',
+        'Stablevoy\\WooCommerce\\Payout\\PayoutNotice' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Payout/PayoutNotice.php',
+        'Stablevoy\\WooCommerce\\Payout\\PayoutReview' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Payout/PayoutReview.php',
+        'Stablevoy\\WooCommerce\\Payout\\PayoutWalletStore' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Payout/PayoutWalletStore.php',
+        'Stablevoy\\WooCommerce\\Payout\\WpAdminMailer' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Payout/WpAdminMailer.php',
+        'Stablevoy\\WooCommerce\\Payout\\WpOptionPayoutWalletStore' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Payout/WpOptionPayoutWalletStore.php',
         'Stablevoy\\WooCommerce\\Plugin' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Plugin.php',
         'Stablevoy\\WooCommerce\\Support\\PluginLog' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Support/PluginLog.php',
         'Stablevoy\\WooCommerce\\Support\\WcPluginLog' => __DIR__ . '/../../..' . '/stablevoy-for-woocommerce/src/Support/WcPluginLog.php',
@@ -207,7 +219,7 @@ class ComposerStaticInitea3df33abca070b3700f672fe3af0a22
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->classMap = ComposerStaticInitea3df33abca070b3700f672fe3af0a22::$classMap;
+            $loader->classMap = ComposerStaticInit85818ac316f1858d403e905214a73f04::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -48,8 +48,9 @@ final class WebhookController
                 ? new WP_REST_Response(['error' => 'invalid signature'], 401)
                 : new WP_REST_Response(['error' => 'malformed event'], 400);
         }
-        if ($event->type === 'store.payout_attention') {
-            // The EVM payout status of the store changed: the next checkout and admin page read it fresh.
+        if ($event->type === 'store.payout_attention' || $event->type === 'store.payout_changed') {
+            // The payout state of the store changed: the next checkout and admin page read it fresh from the API. A new
+            // wallet is never taken from the event; the admin notice asks the merchant to confirm it (PayoutNotice).
             $this->terms->clear();
             return new WP_REST_Response(['result' => 'store terms refreshed'], 200);
         }

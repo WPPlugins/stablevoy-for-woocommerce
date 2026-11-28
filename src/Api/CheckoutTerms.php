@@ -34,6 +34,9 @@ final class CheckoutTerms
         public readonly ?\DateTimeImmutable $webhookPausesAt = null,
         /** @var array<string, ShopCurrency> The currencies an invoice of the store can be priced in, by ISO code. */
         public readonly array $currencies = [],
+        /** The payout wallets the API names for the store now (spec SPEC-shop-payout-anchor 4.5); shown to confirm, never used as the anchor. */
+        public readonly ?string $payoutEvm = null,
+        public readonly ?string $payoutTron = null,
     ) {
     }
 
@@ -56,6 +59,8 @@ final class CheckoutTerms
             $store->webhookHealth?->failedAttempts ?? 0,
             $store->webhookHealth?->pausesAt,
             self::currencies($client, $store->id),
+            $store->payoutAddresses->evm,
+            $store->payoutAddresses->tron,
         );
     }
 

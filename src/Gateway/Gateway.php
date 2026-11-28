@@ -20,6 +20,9 @@ use Stablevoy\WooCommerce\Guard\MoneyConverter;
 use Stablevoy\WooCommerce\Order\OrderRepository;
 use Stablevoy\WooCommerce\Order\PayableOrder;
 use Stablevoy\WooCommerce\Order\PriceLine;
+use Stablevoy\WooCommerce\Payout\PayoutGuard;
+use Stablevoy\WooCommerce\Payout\PayoutNotice;
+use Stablevoy\WooCommerce\Payout\PayoutWalletStore;
 use WC_Payment_Gateway;
 
 /**
@@ -32,7 +35,8 @@ final class Gateway extends WC_Payment_Gateway
     /** Renamed in 1.6.0: CheckoutTerms gained fields, and a terms object cached by an older version must not be read. */
     /** v2 since 1.10.0: CheckoutTerms gained the webhook state, so an object cached by 1.9.x is never read back. */
     /** v3 since 1.11.0: CheckoutTerms gained the store currencies. */
-    public const LIMITS_TRANSIENT = 'stablevoy_checkout_terms_v3';
+    /** v4 since 1.14.0: CheckoutTerms gained the payout wallets the API names. */
+    public const LIMITS_TRANSIENT = 'stablevoy_checkout_terms_v4';
     /** Set for a minute after a failed limits lookup, so an unreachable API does not slow every checkout page. */
     public const LIMITS_FAILED_TRANSIENT = 'stablevoy_limits_failed';
     private const SECRET_FIELDS = ['api_key', 'webhook_secret'];
@@ -54,6 +58,8 @@ final class Gateway extends WC_Payment_Gateway
         private readonly ConnectPanel $connectPanel,
         private readonly ConnectActions $connectActions,
         private readonly PriceLine $priceLine,
+        private readonly PayoutGuard $payouts,
+        private readonly PayoutWalletStore $wallets,
     ) {
         $this->id = self::ID;
         $this->method_title = __('Stablevoy (USDT / USDC)', 'stablevoy-for-woocommerce');
@@ -141,6 +147,11 @@ final class Gateway extends WC_Payment_Gateway
             ),
             SettingsScreen::ALLOWED_HTML,
         );
+        $confirmed = $this->wallets->confirmed();
+        echo '<p class="stablevoy-payout">' . esc_html($confirmed === null
+            ? __('Payout wallets: not confirmed in this shop yet, see the notice above.', 'stablevoy-for-woocommerce')
+            /* translators: %s: the confirmed payout wallets */
+            : sprintf(__('Payments go to: %s (confirmed in this shop; the payment page refuses any other wallet).', 'stablevoy-for-woocommerce'), PayoutNotice::describe($confirmed))) . '</p>';
         echo wp_kses(
             $this->screen->render(
                 rest_url('stablevoy/v1/webhook'),
@@ -217,11 +228,17 @@ final class Gateway extends WC_Payment_Gateway
                 // The attempt number changes when an invoice expired unpaid, so paying again gets a fresh invoice.
                 'wc-' . $order->id() . '-' . $key . '-' . $order->invoiceAttempt(),
             );
+            // The link carries the confirmed payout wallets; with none of them left the buyer is not sent (PayoutGuard).
+            $link = $this->payouts->link($created, $order);
         } catch (StablevoyException $e) {
             // The buyer gets no internals of the shop's setup; the merchant finds them in the order notes.
             wc_add_notice(__('This payment method is not available right now. Please choose another one or try again later.', 'stablevoy-for-woocommerce'), 'error');
             /* translators: 1: error code from the Stablevoy API, 2: error message from the Stablevoy API */
             $order->addNote(sprintf(__('Stablevoy: invoice creation failed (%1$s): %2$s', 'stablevoy-for-woocommerce'), ApiFailure::code($e), $e->getMessage()));
+            return ['result' => 'failure'];
+        }
+        if ($link === null) {
+            wc_add_notice(__('This payment method is not available right now. Please choose another one or try again later.', 'stablevoy-for-woocommerce'), 'error');
             return ['result' => 'failure'];
         }
         $order->setInvoiceId($created->invoice->id);
@@ -234,7 +251,7 @@ final class Gateway extends WC_Payment_Gateway
         /* translators: %s: Stablevoy invoice id */
         $order->setStatus('pending', sprintf(__('Stablevoy: waiting for the customer to pay invoice %s', 'stablevoy-for-woocommerce'), $created->invoice->id));
         // Widget: the order pay page of this shop opens the payment page in a window (PayPage, spec SPEC-widget C.3).
-        return ['result' => 'success', 'redirect' => $this->settings()->widget ? $wcOrder->get_checkout_payment_url(true) : $created->checkoutUrl];
+        return ['result' => 'success', 'redirect' => $this->settings()->widget ? $wcOrder->get_checkout_payment_url(true) : $link];
     }
 
     /**

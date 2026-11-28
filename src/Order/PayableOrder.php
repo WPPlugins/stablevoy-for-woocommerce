@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Stablevoy\WooCommerce\Order;
 
+use StablevoyWooVendor\Stablevoy\Checkout\PayoutAnchor;
+
 /** The slice of a WooCommerce order this plugin needs. Lets the payment logic be tested without WordPress. */
 interface PayableOrder
 {
@@ -46,4 +48,9 @@ interface PayableOrder
     public function priceLine(): ?string;
 
     public function setPriceLine(string $line): void;
+
+    /** The confirmed payout wallets the payment link of the order carries; null for an unanchored order. */
+    public function payoutAnchor(): ?PayoutAnchor;
+
+    public function setPayoutAnchor(PayoutAnchor $wallets): void;
 }
