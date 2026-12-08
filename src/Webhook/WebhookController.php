@@ -20,6 +20,7 @@ final class WebhookController
         private readonly OrderPaymentService $payments,
         private readonly CheckoutTermsCache $terms,
         private readonly KeyLeakHandler $leaks,
+        private readonly SubscriptionEventFilter $subscriptions,
     ) {
     }
 
@@ -58,6 +59,10 @@ final class WebhookController
             // Carries no order: answered here, never as a failed order event (spec SPEC-plugins-leaks-webhook-health 3.1).
             $leak = $this->leaks->handle($event);
             return new WP_REST_Response(['result' => $leak->message], $leak->status);
+        }
+        if ($this->subscriptions->isSubscriptionEvent($event)) {
+            // Stablevoy bills subscriptions itself, never through an order of this shop (spec SPEC-plugins-subscriptions-wp72 3.2).
+            return new WP_REST_Response(['result' => 'subscription events are not handled by this plugin'], 200);
         }
         $outcome = $this->payments->handle(WebhookEvent::fromSdk($event));
         return new WP_REST_Response(['result' => $outcome->message], $outcome->status);

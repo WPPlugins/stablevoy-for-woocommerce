@@ -2,17 +2,17 @@
     "packages": [
         {
             "name": "nyholm/psr7",
-            "version": "1.8.2",
-            "version_normalized": "1.8.2.0",
+            "version": "1.8.3",
+            "version_normalized": "1.8.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Nyholm/psr7.git",
-                "reference": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3"
+                "reference": "26c1581611614447a5ff753a450390a23f3e323e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Nyholm/psr7/zipball/a71f2b11690f4b24d099d6b16690a90ae14fc6f3",
-                "reference": "a71f2b11690f4b24d099d6b16690a90ae14fc6f3",
+                "url": "https://api.github.com/repos/Nyholm/psr7/zipball/26c1581611614447a5ff753a450390a23f3e323e",
+                "reference": "26c1581611614447a5ff753a450390a23f3e323e",
                 "shasum": ""
             },
             "require": {
@@ -32,7 +32,7 @@
                 "phpunit/phpunit": "^7.5 || ^8.5 || ^9.4",
                 "symfony/error-handler": "^4.4"
             },
-            "time": "2024-09-09T07:06:30+00:00",
+            "time": "2026-11-26T08:19:16+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -67,7 +67,7 @@
             ],
             "support": {
                 "issues": "https://github.com/Nyholm/psr7/issues",
-                "source": "https://github.com/Nyholm/psr7/tree/1.8.2"
+                "source": "https://github.com/Nyholm/psr7/tree/1.8.3"
             },
             "funding": [
                 {
@@ -83,17 +83,17 @@
         },
         {
             "name": "php-http/discovery",
-            "version": "1.20.0",
-            "version_normalized": "1.20.0.0",
+            "version": "1.21.0",
+            "version_normalized": "1.21.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/discovery.git",
-                "reference": "82fe4c73ef3363caed49ff8dd1539ba06044910d"
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/discovery/zipball/82fe4c73ef3363caed49ff8dd1539ba06044910d",
-                "reference": "82fe4c73ef3363caed49ff8dd1539ba06044910d",
+                "url": "https://api.github.com/repos/php-http/discovery/zipball/ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
+                "reference": "ada129ac8a187eadcd9ebaaa48ff6f989bd179f6",
                 "shasum": ""
             },
             "require": {
@@ -113,14 +113,13 @@
             },
             "require-dev": {
                 "composer/composer": "^1.0.2|^2.0",
-                "graham-campbell/phpspec-skip-example-extension": "^5.0",
                 "php-http/httplug": "^1.0 || ^2.0",
                 "php-http/message-factory": "^1.0",
-                "phpspec/phpspec": "^5.1 || ^6.1 || ^7.3",
+                "phpspec/phpspec": "^5.1 || ^6.1 || ^7.3 || ^8.0",
                 "sebastian/comparator": "^3.0.5 || ^4.0.8",
-                "symfony/phpunit-bridge": "^6.4.4 || ^7.0.1"
+                "symfony/phpunit-bridge": "^6.4.4 || ^7.0.1 || ^8.0"
             },
-            "time": "2024-10-02T11:20:13+00:00",
+            "time": "2026-11-29T13:21:59+00:00",
             "type": "composer-plugin",
             "extra": {
                 "class": "Http\\Discovery\\Composer\\Plugin",
@@ -159,7 +158,7 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/discovery/issues",
-                "source": "https://github.com/php-http/discovery/tree/1.20.0"
+                "source": "https://github.com/php-http/discovery/tree/1.21.0"
             },
             "install-path": "../php-http/discovery"
         },
@@ -334,36 +333,36 @@
         },
         {
             "name": "stablevoy/stablevoy-php",
-            "version": "v1.14.0",
-            "version_normalized": "1.14.0.0",
+            "version": "v1.15.0",
+            "version_normalized": "1.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/stablevoy/stablevoy-php.git",
-                "reference": "8165da462dbd3560e5c47fb585d2063257bd0f81"
+                "reference": "84793e10e0fe87d67e24f184289312027c210bd1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/stablevoy/stablevoy-php/zipball/8165da462dbd3560e5c47fb585d2063257bd0f81",
-                "reference": "8165da462dbd3560e5c47fb585d2063257bd0f81",
+                "url": "https://api.github.com/repos/stablevoy/stablevoy-php/zipball/84793e10e0fe87d67e24f184289312027c210bd1",
+                "reference": "84793e10e0fe87d67e24f184289312027c210bd1",
                 "shasum": ""
             },
             "require": {
                 "ext-curl": "*",
                 "ext-json": "*",
                 "php": ">=8.1",
-                "php-http/discovery": "^1.20",
+                "php-http/discovery": "^1.21",
                 "psr/http-client": "^1.0.3",
                 "psr/http-factory": "^1.1"
             },
             "require-dev": {
                 "friendsofphp/php-cs-fixer": "^3.95",
-                "guzzlehttp/guzzle": "^7.10 || ^8.3",
-                "nyholm/psr7": "^1.8.2",
+                "guzzlehttp/guzzle": "^7.10 || ^8.6.2",
+                "nyholm/psr7": "^1.8.3",
                 "phpstan/phpstan": "^2.3",
                 "phpstan/phpstan-phpunit": "^2.1",
                 "phpunit/phpunit": "^10.5 || ^11.5 || ^12.0 || ^13.0"
             },
-            "time": "2026-11-27T23:38:12+00:00",
+            "time": "2026-12-06T18:20:31+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Stablevoy\WooCommerce\Connection;
 
 use StablevoyWooVendor\Stablevoy\Exception\StablevoyException;
+use StablevoyWooVendor\Stablevoy\Model\Limits;
 use StablevoyWooVendor\Stablevoy\Model\Network;
 use StablevoyWooVendor\Stablevoy\Model\PayoutSources;
 use Stablevoy\WooCommerce\Api\ApiFailure;
@@ -98,23 +99,34 @@ final class ConnectionCheck
                 // Payments work, but some networks are not offered: a warning, never a plain check mark.
                 $limits->networksWithoutPayout !== [],
             ),
-            new CheckLine(
-                __('Invoice range', 'stablevoy-for-woocommerce'),
-                true,
-                sprintf(
-                    /* translators: 1: smallest order total in USD, 2: largest order total in USD, 3: comma-separated network names */
-                    __('Orders from %1$s to %2$s USD can be paid. Networks: %3$s.', 'stablevoy-for-woocommerce'),
-                    number_format($limits->minUsdCents / 100, 2),
-                    number_format($limits->maxUsdCents / 100, 2),
-                    $store->enabledNetworks === [] ? __('none', 'stablevoy-for-woocommerce') : implode(', ', $store->enabledNetworks),
-                ),
-            ),
+            new CheckLine(__('Invoice range', 'stablevoy-for-woocommerce'), true, $this->range($limits, $platform, $store->enabledNetworks)),
             new CheckLine(__('Payment window', 'stablevoy-for-woocommerce'), true, $window),
         ];
         if ($settings->widget) {
             $lines[] = $this->widget($store->websiteUrl, $shopUrl);
         }
         return $lines;
+    }
+
+    /**
+     * The order totals that can be paid. When the largest is the platform cap per invoice, the line says how the merchant
+     * raises it: verifying the store website domain in the dashboard (spec SPEC-plugins-subscriptions-wp72 3.3).
+     *
+     * @param list<string> $networks
+     */
+    private function range(CheckoutTerms $limits, Limits $platform, array $networks): string
+    {
+        $range = sprintf(
+            /* translators: 1: smallest order total in USD, 2: largest order total in USD, 3: comma-separated network names */
+            __('Orders from %1$s to %2$s USD can be paid. Networks: %3$s.', 'stablevoy-for-woocommerce'),
+            number_format($limits->minUsdCents / 100, 2),
+            number_format($limits->maxUsdCents / 100, 2),
+            $networks === [] ? __('none', 'stablevoy-for-woocommerce') : implode(', ', $networks),
+        );
+        if ($limits->maxUsdCents !== $platform->maxInvoiceUsdCents) {
+            return $range;
+        }
+        return $range . ' ' . __('Verify the store website domain in the Stablevoy dashboard (store Settings) to raise the cap per invoice.', 'stablevoy-for-woocommerce');
     }
 
     /** The payment page shows itself in the widget only on the store website (spec SPEC-widget C.2). */

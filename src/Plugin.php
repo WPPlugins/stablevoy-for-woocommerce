@@ -35,6 +35,7 @@ use Stablevoy\WooCommerce\Order\OrderPaymentService;
 use Stablevoy\WooCommerce\Order\PriceLine;
 use Stablevoy\WooCommerce\Order\WcOrderRepository;
 use Stablevoy\WooCommerce\Order\WpOptionOrderLock;
+use Stablevoy\WooCommerce\Webhook\SubscriptionEventFilter;
 use Stablevoy\WooCommerce\Webhook\WebhookController;
 use Stablevoy\WooCommerce\Webhook\KeyLeakHandler;
 use Stablevoy\WooCommerce\Webhook\WpOptionKeyLeakStore;
@@ -362,6 +363,7 @@ final class Plugin
             new OrderPaymentService(new WcOrderRepository($this->money), new WpOptionOrderLock(self::ORDER_LOCK_SECONDS), $this->cancellations),
             new CheckoutTermsCache(),
             new KeyLeakHandler(new WpOptionKeyLeakStore(), fn (): GatewaySettings => $this->gateway()->settings(), new WcPluginLog()),
+            new SubscriptionEventFilter(),
         );
     }
 }

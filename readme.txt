@@ -2,9 +2,9 @@
 Contributors: stablevoy
 Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.14.0
+Stable tag: 1.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,6 +109,12 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 
 == Changelog ==
 
+= 1.15.0 =
+* Events of Stablevoy subscriptions, and of the invoices Stablevoy issues for subscription periods, are acknowledged without touching any WooCommerce order, so they never count as failed deliveries of your store's webhook.
+* When the largest order total is the platform cap per invoice, Test connection says how to raise it: verify the website domain of your store in the Stablevoy dashboard.
+* Tested with WordPress 7.2, WooCommerce 11.3 and PHP 8.6.
+* Stablevoy PHP SDK 1.15.0.
+
 = 1.14.0 =
 * Every payment link now carries the payout wallets you confirmed in the shop, so the Stablevoy payment page refuses any other wallet, even one a compromised server would name. The wallets are confirmed when you connect the shop; a shop connected earlier shows a notice with the wallets to confirm and keeps taking payments until then.
 * When the payout wallet of your store changes, the plugin shows the old and the new wallet with a Confirm button. Until you confirm, networks that pay to the new wallet are not offered; with none left the customer is told the method is unavailable. The order gets a note and the site admin an email, once per change.
@@ -204,3 +210,8 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 
 = 1.0.0 =
 * First release.
+
+== Upgrade Notice ==
+
+= 1.15.0 =
+Needed before you bill Stablevoy subscriptions in a store connected to this shop. Tested with WordPress 7.2.

@@ -7,7 +7,7 @@
     "php": ">=8.1",
     "ext-json": "*",
     "nyholm/psr7": "^1.8",
-    "stablevoy/stablevoy-php": "^1.14"
+    "stablevoy/stablevoy-php": "^1.15"
   },
   "autoload": {
     "psr-4": {
@@ -27,6 +27,6 @@
     "test": "phpunit"
   },
   "require-dev": {
-    "phpunit/phpunit": "12.5.44"
+    "phpunit/phpunit": "12.5.47"
   }
 }

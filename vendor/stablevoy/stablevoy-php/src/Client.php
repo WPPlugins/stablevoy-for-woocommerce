@@ -12,6 +12,7 @@ use StablevoyWooVendor\Stablevoy\Resource\Currencies;
 use StablevoyWooVendor\Stablevoy\Resource\Invoices;
 use StablevoyWooVendor\Stablevoy\Resource\Platform;
 use StablevoyWooVendor\Stablevoy\Resource\Stores;
+use StablevoyWooVendor\Stablevoy\Resource\Subscriptions;
 use StablevoyWooVendor\Stablevoy\Resource\UnmatchedTransfers;
 /**
  * The Stablevoy API. Build it with Client::create('sk_live_...'), which talks over ext-curl with a timeout, or with
@@ -19,8 +20,8 @@ use StablevoyWooVendor\Stablevoy\Resource\UnmatchedTransfers;
  */
 final class Client
 {
-    public const VERSION = '1.14.0';
-    public function __construct(private readonly Invoices $invoices, private readonly Stores $stores, private readonly Platform $platform, private readonly UnmatchedTransfers $unmatchedTransfers, private readonly Currencies $currencies)
+    public const VERSION = '1.15.0';
+    public function __construct(private readonly Invoices $invoices, private readonly Stores $stores, private readonly Platform $platform, private readonly UnmatchedTransfers $unmatchedTransfers, private readonly Currencies $currencies, private readonly Subscriptions $subscriptions)
     {
     }
     /**
@@ -37,7 +38,7 @@ final class Client
     }
     public static function fromTransport(Transport $transport): self
     {
-        return new self(new Invoices($transport), new Stores($transport), new Platform($transport), new UnmatchedTransfers($transport), new Currencies($transport));
+        return new self(new Invoices($transport), new Stores($transport), new Platform($transport), new UnmatchedTransfers($transport), new Currencies($transport), new Subscriptions($transport));
     }
     public function invoices(): Invoices
     {
@@ -58,5 +59,9 @@ final class Client
     public function currencies(): Currencies
     {
         return $this->currencies;
+    }
+    public function subscriptions(): Subscriptions
+    {
+        return $this->subscriptions;
     }
 }
