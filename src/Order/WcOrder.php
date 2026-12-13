@@ -6,16 +6,19 @@ namespace Stablevoy\WooCommerce\Order;
 
 use StablevoyWooVendor\Stablevoy\Checkout\PayoutAnchor;
 use Stablevoy\WooCommerce\Guard\MoneyConverter;
+use Stablevoy\WooCommerce\Refund\RefundOrder;
+use Stablevoy\WooCommerce\Refund\RefundRecord;
 use WC_Order;
 
-/** Adapter from WC_Order to PayableOrder. Uses CRUD methods only, so it works with HPOS. */
-final class WcOrder implements PayableOrder
+/** Adapter from WC_Order to PayableOrder and RefundOrder. Uses CRUD methods only, so it works with HPOS. */
+final class WcOrder implements PayableOrder, RefundOrder
 {
     private const META_INVOICE = '_stablevoy_invoice_id';
     private const META_EVENTS = '_stablevoy_events';
     private const META_ATTEMPT = '_stablevoy_attempt';
     private const META_PRICE_LINE = '_stablevoy_price_line';
     private const META_PAYOUT = '_stablevoy_payout_anchor';
+    private const META_REFUNDS = '_stablevoy_refunds';
 
     public function __construct(
         private readonly WC_Order $order,
@@ -137,6 +140,71 @@ final class WcOrder implements PayableOrder
     {
         $this->order->update_meta_data(self::META_PAYOUT, ['evm' => $wallets->evm, 'tron' => $wallets->tron]);
         $this->order->save();
+    }
+
+    public function priceDecimals(): int
+    {
+        return wc_get_price_decimals();
+    }
+
+    public function refundedMinor(int $exponent): int
+    {
+        return $this->money->toMinor(wc_format_decimal($this->order->get_total_refunded(), $exponent), $exponent);
+    }
+
+    public function refundRecords(): array
+    {
+        return array_values(array_filter(array_map([RefundRecord::class, 'fromArray'], $this->storedRefundRows())));
+    }
+
+    public function unreadableRefundRecords(): array
+    {
+        $kinds = [];
+        foreach ($this->storedRefundRows() as $row) {
+            if (RefundRecord::fromArray($row) === null) {
+                $kinds[] = get_debug_type($row);
+            }
+        }
+        return $kinds;
+    }
+
+    public function saveRefundRecord(RefundRecord $record): void
+    {
+        $rows = [];
+        foreach ($this->storedRefundRows() as $row) {
+            $existing = RefundRecord::fromArray($row);
+            if ($existing === null || $existing->refundId !== $record->refundId) {
+                $rows[] = $row;
+            }
+        }
+        $rows[] = $record->toArray();
+        $this->order->update_meta_data(self::META_REFUNDS, $rows);
+        $this->order->save();
+    }
+
+    /** @return list<mixed> the stored rows as they are; a value that is not a list counts as one unreadable row */
+    private function storedRefundRows(): array
+    {
+        $value = $this->order->get_meta(self::META_REFUNDS);
+        if ($value === '' || $value === null) {
+            return [];
+        }
+        return is_array($value) ? array_values($value) : [$value];
+    }
+
+    public function recordShopRefund(string $amount, string $reason): void
+    {
+        $refund = wc_create_refund([
+            'order_id' => $this->order->get_id(),
+            'amount' => $amount,
+            'reason' => $reason,
+            'refund_payment' => false,
+            'restock_items' => false,
+        ]);
+        if (is_wp_error($refund)) {
+            // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- never printed; the caller writes it into an order note
+            throw new \RuntimeException($refund->get_error_message());
+        }
     }
 
     /** @return list<string> */

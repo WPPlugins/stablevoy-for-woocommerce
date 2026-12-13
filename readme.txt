@@ -4,7 +4,7 @@ Tags: usdt, usdc, trc20, crypto payments, stablecoin
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.15.0
+Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,8 @@ Accept USDT TRC20 on Tron with no fee, USDT BEP20 and USDC on BNB Chain (BSC), a
 * Pay on the Stablevoy payment page, or in a window on your own order page (the payment widget).
 * Cancelling an unpaid order cancels its invoice, so the customer is told not to pay it.
 * See where buyers stop on the payment page: a card on the WordPress Dashboard counts who opened it, copied the details, started a wallet and paid, and each Stablevoy order shows its own steps. Counts only, nothing about the buyer is kept.
+* Refund a paid order from its order screen: the customer enters the refund address on a Stablevoy page, you send the refund from your payout wallet, and the WooCommerce refund is recorded once the transfer is confirmed.
+* Download transactions and invoices as CSV files for your accounting.
 * Works with the block checkout and the classic checkout, and with High-Performance Order Storage.
 
 = Pricing =
@@ -108,6 +110,12 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 4. A paid order: the payment is confirmed on-chain and the order moves to Processing.
 
 == Changelog ==
+
+= 1.16.0 =
+* Refunds from the order screen: the Stablevoy refund box on a paid order creates a refund in the order currency with an optional reason, gives the link where the customer enters the refund address (with a Copy button), lists the order's refunds and lets you get a new link or cancel one that is not sent yet. Every step is written to the order notes.
+* When the refund transfer is confirmed on-chain, the plugin records the WooCommerce refund once, for the amount you entered, without moving money again. A full refund sets the order to Refunded.
+* CSV export of transactions and invoices for a period, on the plugin's settings page.
+* Stablevoy PHP SDK 1.16.0.
 
 = 1.15.0 =
 * Events of Stablevoy subscriptions, and of the invoices Stablevoy issues for subscription periods, are acknowledged without touching any WooCommerce order, so they never count as failed deliveries of your store's webhook.
@@ -212,6 +220,9 @@ You need a wallet to receive the money, that is all. Sign in to Stablevoy with i
 * First release.
 
 == Upgrade Notice ==
+
+= 1.16.0 =
+Adds refunds from the WooCommerce order screen and CSV export of transactions and invoices.
 
 = 1.15.0 =
 Needed before you bill Stablevoy subscriptions in a store connected to this shop. Tested with WordPress 7.2.

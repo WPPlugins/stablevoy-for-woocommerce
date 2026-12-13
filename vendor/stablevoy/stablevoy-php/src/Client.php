@@ -9,8 +9,10 @@ use StablevoyWooVendor\Psr\Http\Message\StreamFactoryInterface;
 use StablevoyWooVendor\Stablevoy\Http\Transport;
 use StablevoyWooVendor\Stablevoy\Http\TransportFactory;
 use StablevoyWooVendor\Stablevoy\Resource\Currencies;
+use StablevoyWooVendor\Stablevoy\Resource\Exports;
 use StablevoyWooVendor\Stablevoy\Resource\Invoices;
 use StablevoyWooVendor\Stablevoy\Resource\Platform;
+use StablevoyWooVendor\Stablevoy\Resource\Refunds;
 use StablevoyWooVendor\Stablevoy\Resource\Stores;
 use StablevoyWooVendor\Stablevoy\Resource\Subscriptions;
 use StablevoyWooVendor\Stablevoy\Resource\UnmatchedTransfers;
@@ -20,8 +22,8 @@ use StablevoyWooVendor\Stablevoy\Resource\UnmatchedTransfers;
  */
 final class Client
 {
-    public const VERSION = '1.15.0';
-    public function __construct(private readonly Invoices $invoices, private readonly Stores $stores, private readonly Platform $platform, private readonly UnmatchedTransfers $unmatchedTransfers, private readonly Currencies $currencies, private readonly Subscriptions $subscriptions)
+    public const VERSION = '1.16.0';
+    public function __construct(private readonly Invoices $invoices, private readonly Stores $stores, private readonly Platform $platform, private readonly UnmatchedTransfers $unmatchedTransfers, private readonly Currencies $currencies, private readonly Subscriptions $subscriptions, private readonly Refunds $refunds, private readonly Exports $exports)
     {
     }
     /**
@@ -38,7 +40,7 @@ final class Client
     }
     public static function fromTransport(Transport $transport): self
     {
-        return new self(new Invoices($transport), new Stores($transport), new Platform($transport), new UnmatchedTransfers($transport), new Currencies($transport), new Subscriptions($transport));
+        return new self(new Invoices($transport), new Stores($transport), new Platform($transport), new UnmatchedTransfers($transport), new Currencies($transport), new Subscriptions($transport), new Refunds($transport), new Exports($transport));
     }
     public function invoices(): Invoices
     {
@@ -63,5 +65,13 @@ final class Client
     public function subscriptions(): Subscriptions
     {
         return $this->subscriptions;
+    }
+    public function refunds(): Refunds
+    {
+        return $this->refunds;
+    }
+    public function exports(): Exports
+    {
+        return $this->exports;
     }
 }

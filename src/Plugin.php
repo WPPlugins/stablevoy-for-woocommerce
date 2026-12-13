@@ -61,6 +61,15 @@ use Stablevoy\WooCommerce\Insight\InsightErrors;
 use Stablevoy\WooCommerce\Insight\InsightScript;
 use Stablevoy\WooCommerce\Insight\TrailBox;
 use Stablevoy\WooCommerce\Insight\TrailView;
+use Stablevoy\WooCommerce\Export\ExportDownload;
+use Stablevoy\WooCommerce\Export\ExportForm;
+use Stablevoy\WooCommerce\Export\ExportService;
+use Stablevoy\WooCommerce\Refund\RefundAjax;
+use Stablevoy\WooCommerce\Refund\RefundBox;
+use Stablevoy\WooCommerce\Refund\RefundEventHandler;
+use Stablevoy\WooCommerce\Refund\RefundService;
+use Stablevoy\WooCommerce\Refund\RefundView;
+use Stablevoy\WooCommerce\Refund\WcRefundOrders;
 
 /** Composition root: the only place that constructs the plugin's objects, and hook registration. */
 final class Plugin
@@ -138,6 +147,17 @@ final class Plugin
         $this->connectController()->register();
         $this->payoutController()->register();
         $this->registerInsight();
+        $this->registerRefunds();
+    }
+
+    /** The refund box of each Stablevoy order and the CSV export of the settings page (spec SPEC-release-refunds-csv-integrations 3.3). */
+    private function registerRefunds(): void
+    {
+        $settings = fn (): GatewaySettings => $this->gateway()->settings();
+        (new RefundBox(new WcOrderRepository($this->money), $this->pluginFile, $this->version(), Gateway::ID))->register();
+        (new RefundAjax(fn (): RefundService => new RefundService($this->clients(), $settings, new WcRefundOrders($this->money), new RefundView(), $this->money, Gateway::ID, new WcPluginLog())))->register();
+        (new ExportForm(Gateway::ID))->register();
+        (new ExportDownload(fn (): ExportService => new ExportService($this->clients(), $settings)))->register();
     }
 
     /** The payment page cards: the store funnel on the WordPress Dashboard and the steps of each Stablevoy order. */
@@ -364,6 +384,7 @@ final class Plugin
             new CheckoutTermsCache(),
             new KeyLeakHandler(new WpOptionKeyLeakStore(), fn (): GatewaySettings => $this->gateway()->settings(), new WcPluginLog()),
             new SubscriptionEventFilter(),
+            new RefundEventHandler($this->clients(), fn (): GatewaySettings => $this->gateway()->settings(), new WcRefundOrders($this->money), new WpOptionOrderLock(self::ORDER_LOCK_SECONDS), new WcPluginLog(), SettingsScreen::DASHBOARD_URL),
         );
     }
 }

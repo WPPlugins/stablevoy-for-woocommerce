@@ -1,0 +1,6 @@
+.stablevoy-refund-form label { display: block; margin-bottom: 8px; }
+.stablevoy-refund-form input { display: block; width: 100%; }
+.stablevoy-refund-link input { width: 100%; margin-bottom: 4px; }
+.stablevoy-refund-list li { border-top: 1px solid #dcdcde; padding-top: 6px; }
+.stablevoy-refund-list .button { margin: 4px 4px 0 0; }
+.stablevoy-refund-error { color: #b32d2e; }

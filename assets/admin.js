@@ -44,3 +44,16 @@
       });
   });
 })();
+
+// Stablevoy export: the download address is the button's nonce URL with the kind and the days of the period.
+(function () {
+  document.querySelectorAll('.stablevoy-export').forEach(function (button) {
+    button.addEventListener('click', function () {
+      const url = new URL(button.dataset.exportUrl, window.location.href);
+      url.searchParams.set('kind', button.dataset.exportKind);
+      url.searchParams.set('from', document.getElementById('stablevoy-export-from').value);
+      url.searchParams.set('to', document.getElementById('stablevoy-export-to').value);
+      window.location.href = url.toString();
+    });
+  });
+})();

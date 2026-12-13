@@ -5,13 +5,15 @@ namespace StablevoyWooVendor\Stablevoy\Webhook;
 
 use StablevoyWooVendor\Stablevoy\Model\Fields;
 use StablevoyWooVendor\Stablevoy\Model\Invoice;
+use StablevoyWooVendor\Stablevoy\Model\Refund;
+use StablevoyWooVendor\Stablevoy\Model\RefundEventType;
 use StablevoyWooVendor\Stablevoy\Model\Subscription;
 use StablevoyWooVendor\Stablevoy\Model\SubscriptionEventType;
 use StablevoyWooVendor\Stablevoy\Model\SubscriptionInvoiceFailure;
 /**
  * A verified webhook. Event types: invoice.paid, invoice.overpaid, invoice.underpaid, invoice.expired,
  * invoice.paid_late, invoice.on_hold, invoice.cancelled, invoice.payment_flagged, the six subscription.* types
- * (SubscriptionEventType), store.payout_attention, store.payout_changed, api_key.leaked,
+ * (SubscriptionEventType), the three refund.* types (RefundEventType), store.payout_attention, store.payout_changed, api_key.leaked,
  * webhook_secret.leaked and webhook.test. invoice.payment_flagged: a payment of a settled invoice was flagged by screening;
  * the invoice keeps its status and the event data holds the payment under 'payment'. subscription.*: $subscription is
  * the subscription; invoice_created and past_due also carry the period invoice in $invoice and its plain link in
@@ -23,6 +25,8 @@ use StablevoyWooVendor\Stablevoy\Model\SubscriptionInvoiceFailure;
  * address and source. A shop that anchors its payment links (CheckoutLink) shows the merchant the new wallet to confirm
  * and never takes it from this event. api_key.leaked: GitHub found an API key of the store in public code and it was revoked;
  * webhook_secret.leaked: the same for the webhook signing secret, which the merchant rotates; $invoice is null for both.
+ * refund.* (RefundEventType): $refund is the refund and $invoice is null; read the invoice with Invoices::get() and
+ * $refund->invoiceId when you need it.
  * Deliveries can repeat: use $id to process each event once.
  */
 final class WebhookEvent
@@ -42,7 +46,9 @@ final class WebhookEvent
         /** The plain payment link of the period invoice of a subscription event, null when there is none. Prefer CheckoutLink::forEvent(). */
         public readonly ?string $checkoutUrl = null,
         /** Why a period invoice was refused (subscription.invoice_failed, a past_due without invoice), null otherwise. */
-        public readonly ?SubscriptionInvoiceFailure $failure = null
+        public readonly ?SubscriptionInvoiceFailure $failure = null,
+        /** The refund of a refund.* event, null for other types. */
+        public readonly ?Refund $refund = null
     )
     {
     }
@@ -50,6 +56,9 @@ final class WebhookEvent
     {
         $type = $f->string('type');
         $data = $f->object('data');
+        if (RefundEventType::isRefundEvent($type)) {
+            return new self($f->string('id'), $type, $f->date('createdAt'), null, $data->raw(), refund: Refund::fromFields($data->object('refund')));
+        }
         if (SubscriptionEventType::isSubscriptionEvent($type)) {
             return self::subscriptionEvent($f, $type, $data);
         }

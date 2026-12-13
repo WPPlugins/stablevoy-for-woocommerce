@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Stablevoy\WooCommerce\Webhook;
 
 use StablevoyWooVendor\Stablevoy\Exception\SignatureException;
+use StablevoyWooVendor\Stablevoy\Model\RefundEventType;
 use StablevoyWooVendor\Stablevoy\Webhook\Verifier;
 use Stablevoy\WooCommerce\Gateway\CheckoutTermsCache;
 use Stablevoy\WooCommerce\Order\OrderPaymentService;
+use Stablevoy\WooCommerce\Refund\RefundEventHandler;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -21,6 +23,7 @@ final class WebhookController
         private readonly CheckoutTermsCache $terms,
         private readonly KeyLeakHandler $leaks,
         private readonly SubscriptionEventFilter $subscriptions,
+        private readonly RefundEventHandler $refunds,
     ) {
     }
 
@@ -59,6 +62,11 @@ final class WebhookController
             // Carries no order: answered here, never as a failed order event (spec SPEC-plugins-leaks-webhook-health 3.1).
             $leak = $this->leaks->handle($event);
             return new WP_REST_Response(['result' => $leak->message], $leak->status);
+        }
+        if (RefundEventType::isRefundEvent($event->type)) {
+            // Carries the refund and no invoice (spec SPEC-release-refunds-csv-integrations 3.3).
+            $outcome = $this->refunds->handle($event);
+            return new WP_REST_Response(['result' => $outcome->message], $outcome->status);
         }
         if ($this->subscriptions->isSubscriptionEvent($event)) {
             // Stablevoy bills subscriptions itself, never through an order of this shop (spec SPEC-plugins-subscriptions-wp72 3.2).
